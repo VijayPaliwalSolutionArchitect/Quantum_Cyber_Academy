@@ -1,0 +1,10 @@
+{
+  "name": "Quantum Cyber Academy",
+  "short_name": "QCA",
+  "description": "Think Deeper. Learn Smarter. Build the Future.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07111F",
+  "theme_color": "#32D6FF",
+  "icons": []
+}
