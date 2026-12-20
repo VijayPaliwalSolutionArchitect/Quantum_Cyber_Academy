@@ -1666,6 +1666,194 @@ Respecting those boundaries keeps curiosity rigorous instead of sensational.`,
     });
   }
 
+  // ------------------------------------------------------------------
+  // 10. v2.0 INTERNATIONAL EXPANSION SEED DATA
+  // ------------------------------------------------------------------
+  const markets = [
+    { code: "GB", name: "United Kingdom", defaultLocale: "en-GB", defaultCurrency: "GBP", defaultTimezone: "Europe/London", paymentMethods: j(["STRIPE_CARD", "APPLE_PAY", "GOOGLE_PAY", "PAYPAL"]), safeguardingPack: "UK_CHILDRENS_CODE", taxRegime: "UK_VAT", isActive: true, launchPhase: "P0", requiresCounsel: true },
+    { code: "US", name: "United States", defaultLocale: "en-US", defaultCurrency: "USD", defaultTimezone: "America/New_York", paymentMethods: j(["STRIPE_CARD", "APPLE_PAY", "PAYPAL"]), safeguardingPack: "US_COPPA_FERPA", taxRegime: "US_SALES_TAX", isActive: false, launchPhase: "P1", requiresCounsel: true },
+    { code: "AU", name: "Australia", defaultLocale: "en-AU", defaultCurrency: "AUD", defaultTimezone: "Australia/Sydney", paymentMethods: j(["STRIPE_CARD", "APPLE_PAY", "PAYPAL"]), safeguardingPack: "AU_ESAFETY", taxRegime: "AU_GST", isActive: false, launchPhase: "P2", requiresCounsel: true },
+    { code: "IN", name: "India", defaultLocale: "en-IN", defaultCurrency: "INR", defaultTimezone: "Asia/Kolkata", paymentMethods: j(["RAZORPAY_UPI", "RAZORPAY_CARD", "NETBANKING"]), safeguardingPack: "IN_DPDP", taxRegime: "IN_GST", isActive: false, launchPhase: "P3", requiresCounsel: true },
+    { code: "EU", name: "European Union", defaultLocale: "en-GB", defaultCurrency: "GBP", defaultTimezone: "Europe/Berlin", paymentMethods: j(["STRIPE_CARD", "IDEAL", "BANCONTACT", "SEPA"]), safeguardingPack: "EU_GDPR_ART8", taxRegime: "EU_VAT_OSS", isActive: false, launchPhase: "P4", requiresCounsel: true },
+  ];
+  for (const m of markets) {
+    await prisma.marketProfile.upsert({ where: { code: m.code }, update: {}, create: m });
+  }
+
+  const fx = [
+    { base: "GBP", quote: "USD", rate: 1.28 },
+    { base: "GBP", quote: "AUD", rate: 1.93 },
+    { base: "GBP", quote: "INR", rate: 106.5 },
+    { base: "GBP", quote: "EUR", rate: 1.18 },
+  ];
+  for (const r of fx) {
+    await prisma.fxRate.upsert({ where: { base_quote: { base: r.base, quote: r.quote } }, update: {}, create: r });
+  }
+
+  const taxRules = [
+    { marketCode: "GB", regimeName: "UK VAT", ratePct: 20, digitalCourseRule: "Indicative 20% VAT", liveTuitionRule: "0% placeholder pending specialist UK education-exemption opinion", exemptionOpinionGate: true, invoicePrefix: "UK-INV", notes: "Blocking dependency: obtain UK VAT opinion prior to charging live tuition." },
+    { marketCode: "US", regimeName: "US State Sales Tax", ratePct: 0, digitalCourseRule: "State nexus-dependent (Stripe Tax/Avalara required)", liveTuitionRule: "Varies by state", exemptionOpinionGate: true, invoicePrefix: "US-INV", notes: "Enable Stripe Tax / Avalara before P1 activation." },
+    { marketCode: "AU", regimeName: "Australia GST", ratePct: 10, digitalCourseRule: "10% GST (ATO covers imported digital courses)", liveTuitionRule: "10% GST (ATO covers online webinars/tuition)", exemptionOpinionGate: false, invoicePrefix: "AU-INV", notes: "Verify GST registration threshold." },
+    { marketCode: "IN", regimeName: "India GST", ratePct: 18, digitalCourseRule: "18% GST on edtech services", liveTuitionRule: "18% GST", exemptionOpinionGate: false, invoicePrefix: "IN-INV", notes: "Configure HSN/SAC codes prior to P3 launch." },
+    { marketCode: "EU", regimeName: "EU VAT OSS", ratePct: 21, digitalCourseRule: "Member-state B2C digital rate via OSS", liveTuitionRule: "Place-of-supply analysis required", exemptionOpinionGate: true, invoicePrefix: "EU-INV", notes: "Required before P4 activation." },
+  ];
+  for (const tr of taxRules) {
+    await prisma.taxRule.upsert({ where: { marketCode: tr.marketCode }, update: {}, create: tr });
+  }
+
+  const packs = [
+    { code: "UK_CHILDRENS_CODE", marketCode: "GB", title: "UK Children's Code (ICO)", minAgeDirect: 13, requiresOptIn: true, retentionNote: "Age-of-majority + statutory minimum", authorityName: "ICO", notes: "High-privacy defaults ON for under-18." },
+    { code: "US_COPPA_FERPA", marketCode: "US", title: "US COPPA / FERPA Pack", minAgeDirect: 13, requiresOptIn: true, retentionNote: "Delete upon guardian request / school contract end", authorityName: "FTC / Dept of Ed", notes: "Verifiable parental consent mandatory under 13." },
+    { code: "AU_ESAFETY", marketCode: "AU", title: "AU Children's Online Privacy & eSafety", minAgeDirect: 16, requiresOptIn: true, retentionNote: "Aligned to AU Privacy Act APPs", authorityName: "OAIC / eSafety", notes: "Children's Online Privacy Code registered Dec 2026; commencement expected Dec 2027." },
+    { code: "EU_GDPR_ART8", marketCode: "EU", title: "EU GDPR Article 8", minAgeDirect: 16, requiresOptIn: true, retentionNote: "Member state threshold 13–16", authorityName: "EU DPAs", notes: "EU region data residency planned for P4." },
+    { code: "IN_DPDP", marketCode: "IN", title: "India DPDP Act 2023", minAgeDirect: 18, requiresOptIn: true, retentionNote: "Verifiable parental consent <18; zero behavioural ads", authorityName: "Data Protection Board", notes: "Double-check final rules prior to P3 launch." },
+  ];
+  for (const p of packs) {
+    await prisma.safeguardingPolicyPack.upsert({ where: { code: p.code }, update: {}, create: p });
+  }
+
+  const plans = [
+    { slug: "qca-recorded-monthly", name: "Academy Recorded Pass", description: "Self-paced access to all published recorded courses, labs & spaced repetition.", interval: "MONTH", priceGbp: 2900, priceUsd: 3900, priceAud: 5900, liveCredits: 0, isFamilyPlan: false, maxSeats: 1, sortOrder: 1 },
+    { slug: "qca-hybrid-mentoring", name: "Hybrid Learner Plan", description: "All recorded courses + 2 live 1-on-1 mentoring credits each month.", interval: "MONTH", priceGbp: 10900, priceUsd: 13900, priceAud: 20900, liveCredits: 2, isFamilyPlan: false, maxSeats: 1, sortOrder: 2 },
+    { slug: "qca-family-plan", name: "Family Learning Plan (Up to 3)", description: "Guardian-managed household access with termly reports & shared progress view.", interval: "MONTH", priceGbp: 5900, priceUsd: 7900, priceAud: 11500, liveCredits: 0, isFamilyPlan: true, maxSeats: 3, sortOrder: 3 },
+  ];
+  for (const pl of plans) {
+    await prisma.subscriptionPlan.upsert({ where: { slug: pl.slug }, update: {}, create: pl });
+  }
+
+  // Brand-fit optional Quantum Computing Foundations track (CUR-06)
+  await prisma.course.upsert({
+    where: { slug: "quantum-computing-foundations" },
+    update: {},
+    create: {
+      code: "QC01",
+      slug: "quantum-computing-foundations",
+      title: "Quantum Computing Foundations",
+      subtitle: "Math-first introduction to qubits, superposition, quantum gates and circuit simulation.",
+      description:
+        "An honest, introductory literacy course demystifying quantum computing using linear algebra intuition and interactive single-qubit state simulation — zero hype or overclaiming.",
+      divisionId: divTech.id,
+      subjectId: subjects["artificial-intelligence"],
+      mentorId: vijayProfile.id,
+      level: "INTERMEDIATE",
+      format: "RECORDED_LIVE",
+      productType: "COURSE",
+      audienceTags: j(["UNIVERSITY", "PROFESSIONAL"]),
+      curriculumTags: j(["GLOBAL"]),
+      durationLabel: "6 weeks",
+      estimatedHours: 14,
+      learningOutcomes: j([
+        "Represent qubits as normalized vectors α|0⟩ + β|1⟩",
+        "Apply Hadamard, Pauli-X and Pauli-Z gates to predict probabilities",
+        "Distinguish genuine quantum speedups from hype",
+      ]),
+      prerequisites: j(["High-school algebra and basic vectors"]),
+      priceGbp: 10900,
+      priceUsd: 13900,
+      priceAud: 20900,
+      status: "UPCOMING",
+      seoTitle: "Quantum Computing Foundations Course | Qubits & Gates",
+      seoDescription: "Math-first introductory quantum computing course with interactive single-qubit circuit simulator.",
+    },
+  });
+
+  // Exam Board Alignment Maps (CUR-01)
+  if ((await prisma.examBoardMap.count()) === 0) {
+    await prisma.examBoardMap.createMany({
+      data: [
+        { marketCode: "GB", boardName: "AQA", subjectName: "GCSE Mathematics", topicCode: "A17", topicTitle: "Solve linear & quadratic equations", courseSlug: "gcse-mathematics-mastery", coveragePct: 100 },
+        { marketCode: "GB", boardName: "Edexcel", subjectName: "A-Level Physics", topicCode: "P1", topicTitle: "Mechanics & Kinematics", courseSlug: "physics-fundamentals", coveragePct: 80 },
+        { marketCode: "GB", boardName: "OCR", subjectName: "GCSE Computer Science", topicCode: "J277", topicTitle: "Programming fundamentals in Python", courseSlug: "python-programming", coveragePct: 90 },
+        { marketCode: "US", boardName: "AP", subjectName: "AP Calculus AB", topicCode: "U2", topicTitle: "Derivatives & rates of change", courseSlug: "calculus-fundamentals", coveragePct: 85 },
+        { marketCode: "US", boardName: "IB", subjectName: "IB DP CS", topicCode: "SL", topicTitle: "Computational thinking & OOP", courseSlug: "python-programming", coveragePct: 75 },
+        { marketCode: "AU", boardName: "HSC", subjectName: "Mathematics Advanced", topicCode: "MA-C1", topicTitle: "Introduction to differentiation", courseSlug: "calculus-fundamentals", coveragePct: 85 },
+        { marketCode: "AU", boardName: "ATAR", subjectName: "Physics", topicCode: "U1", topicTitle: "Motion & forces", courseSlug: "physics-fundamentals", coveragePct: 80 },
+        { marketCode: "IN", boardName: "CBSE", subjectName: "Class 10 Maths", topicCode: "CH4", topicTitle: "Quadratic Equations", courseSlug: "gcse-mathematics-mastery", coveragePct: 95 },
+      ],
+    });
+  }
+
+  // Mock Exam (CUR-02)
+  await prisma.mockExam.upsert({
+    where: { slug: "gcse-algebra-timed-mock" },
+    update: {},
+    create: {
+      slug: "gcse-algebra-timed-mock",
+      title: "GCSE Algebra Timed Mini-Mock (Indicative)",
+      boardName: "AQA / Edexcel Aligned",
+      marketCode: "GB",
+      durationMins: 20,
+      questionsJson: j([
+        { topic: "Linear Equations", prompt: "Solve 5x − 8 = 22.", options: ["x = 4", "x = 6", "x = 3"], correctIdx: 1, explanation: "5x = 30 → x = 6." },
+        { topic: "Quadratics", prompt: "What is the discriminant of x² − 4x + 4 = 0?", options: ["0 (one repeated root)", "16", "-8"], correctIdx: 0, explanation: "b² − 4ac = (−4)² − 4(1)(4) = 0." },
+        { topic: "Functions", prompt: "What is the gradient of y = −2x + 7?", options: ["7", "2", "−2"], correctIdx: 2, explanation: "In y = mx + c, m = −2." },
+        { topic: "Inequalities", prompt: "Which value satisfies 2x + 1 > 9?", options: ["x = 3", "x = 4", "x = 5"], correctIdx: 2, explanation: "2x > 8 → x > 4, so x = 5." },
+      ]),
+    },
+  });
+
+  // Retention Policies (CMP-03)
+  const retentions = [
+    { entityName: "AuditLog", retentionTxt: "24 months", marketScope: "ALL", legalBasis: "Security & accountability" },
+    { entityName: "AiUsageLog", retentionTxt: "12 months", marketScope: "ALL", legalBasis: "AI safety & quality audit" },
+    { entityName: "SessionRecording", retentionTxt: "90 days (auto-expire)", marketScope: "ALL", legalBasis: "Consent-gated revision" },
+    { entityName: "SafeguardingIncident", retentionTxt: "Statutory minimum / legal hold", marketScope: "ALL", legalBasis: "Child protection obligations" },
+  ];
+  for (const rp of retentions) {
+    await prisma.retentionPolicy.upsert({ where: { entityName: rp.entityName }, update: {}, create: rp });
+  }
+
+  // Feature Flags & Kill-Switches (OPS-02)
+  const flags = [
+    { key: "market_gb_enabled", enabled: true, scope: "MARKET", description: "UK market live commerce (P0)" },
+    { key: "market_us_enabled", enabled: false, scope: "MARKET", description: "US soft-launch (gated on COPPA/tax)" },
+    { key: "market_au_enabled", enabled: false, scope: "MARKET", description: "AU soft-launch (gated on WWCC/GST)" },
+    { key: "market_in_enabled", enabled: false, scope: "MARKET", description: "India soft-launch (gated on Razorpay/DPDP)" },
+    { key: "ai_socratic_enabled", enabled: true, scope: "GLOBAL", description: "Course-grounded Socratic AI study companion" },
+    { key: "kill_switch_payments", enabled: false, scope: "KILL_SWITCH", description: "Emergency pause for checkout" },
+    { key: "kill_switch_bookings", enabled: false, scope: "KILL_SWITCH", description: "Emergency pause for live bookings" },
+  ];
+  for (const f of flags) {
+    await prisma.featureFlag.upsert({ where: { key: f.key }, update: {}, create: f });
+  }
+
+  // Spaced Repetition starter deck for Demo Learner (EDU-03)
+  if ((await prisma.spacedRepetitionItem.count({ where: { userId: studentUser.id } })) === 0) {
+    await prisma.spacedRepetitionItem.createMany({
+      data: [
+        { userId: studentUser.id, topic: "RAG", prompt: "Why combine vector search with keyword search (hybrid search)?", answer: "To improve recall on exact acronyms, numbers and codes alongside semantic similarity." },
+        { userId: studentUser.id, topic: "Embeddings", prompt: "What does a cosine similarity near 1.0 indicate?", answer: "Two embedding vectors point in nearly the same semantic direction." },
+        { userId: studentUser.id, topic: "Algebra", prompt: "What does Δ = b² − 4ac = 0 tell us about a quadratic?", answer: "There is exactly one repeated real root (the parabola touches the x-axis)." },
+        { userId: studentUser.id, topic: "Quantum", prompt: "What are the measurement probabilities after applying H to |0⟩?", answer: "50% |0⟩ and 50% |1⟩ because H|0⟩ = (|0⟩ + |1⟩)/√2." },
+      ],
+    });
+  }
+
+  // Sample Tutor Compliance records (clearly marked PENDING so fail-closed gate is testable!)
+  if ((await prisma.tutorComplianceDoc.count()) === 0) {
+    await prisma.tutorComplianceDoc.createMany({
+      data: [
+        { mentorId: vijayProfile.id, marketCode: "GB", checkType: "DBS", status: "PENDING", referenceId: "VERIFY-BEFORE-LIVE-BOOKING" },
+        { mentorId: vijayProfile.id, marketCode: "AU", checkType: "WWCC", status: "MISSING" },
+        { mentorId: ajayProfile.id, marketCode: "GB", checkType: "DBS", status: "PENDING", referenceId: "VERIFY-BEFORE-LIVE-BOOKING" },
+      ],
+    });
+  }
+
+  // Gift card sample for testing /gift-cards redemption
+  await prisma.giftCard.upsert({
+    where: { code: "QCA-GIFT-DEMO50" },
+    update: {},
+    create: {
+      code: "QCA-GIFT-DEMO50",
+      currency: "GBP",
+      initialMinor: 5000,
+      balanceMinor: 5000,
+      recipient: "Demo Preview Card",
+      status: "ACTIVE",
+    },
+  });
+
   console.log("Seed complete!");
   console.log("Demo accounts (local dev password: Quantum@2026!):");
   console.log("  Admin:   admin@quantumcyberacademy.example");

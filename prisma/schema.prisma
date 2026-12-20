@@ -903,3 +903,334 @@ model B2BOrganisation {
   status       String   @default("NEW") // NEW | CONTACTED | PROPOSAL | ACTIVE
   createdAt    DateTime @default(now())
 }
+
+// ============================================================
+// v2.0 INTERNATIONAL EXPANSION MODELS (47 -> 76+ MODELS)
+// ============================================================
+
+model MarketProfile {
+  id                String   @id @default(cuid())
+  code              String   @unique // GB | US | AU | IN | EU | AE
+  name              String
+  defaultLocale     String   @default("en-GB")
+  defaultCurrency   String   @default("GBP")
+  defaultTimezone   String   @default("Europe/London")
+  paymentMethods    String   @default("[]") // JSON: ["STRIPE_CARD","APPLE_PAY","UPI","IDEAL","PAYPAL"]
+  safeguardingPack  String   @default("UK_CHILDRENS_CODE")
+  taxRegime         String   @default("UK_VAT")
+  isActive          Boolean  @default(false)
+  launchPhase       String   @default("P0") // P0 | P1 | P2 | P3 | P4
+  requiresCounsel   Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+}
+
+model FxRate {
+  id        String   @id @default(cuid())
+  base      String   @default("GBP")
+  quote     String
+  rate      Float
+  fetchedAt DateTime @default(now())
+
+  @@unique([base, quote])
+}
+
+model TaxRule {
+  id                   String  @id @default(cuid())
+  marketCode           String  @unique // GB | US | AU | IN | EU
+  regimeName           String
+  ratePct              Float   @default(0)
+  digitalCourseRule    String
+  liveTuitionRule      String
+  exemptionOpinionGate Boolean @default(false) // true = blocking counsel opinion required (e.g. UK tuition VAT)
+  invoicePrefix        String  @default("INV")
+  notes                String  @default("")
+}
+
+model LocalizedContent {
+  id           String   @id @default(cuid())
+  entityType   String   // COURSE | LESSON | ARTICLE | FAQ | UI
+  entityId     String
+  locale       String   // en-GB | en-US | en-AU | en-IN | hi-IN | de-DE | fr-FR | nl-NL | ar-AE
+  field        String
+  value        String
+  status       String   @default("DRAFT") // DRAFT | MACHINE_PREFILL | REVIEWED | PUBLISHED
+  reviewerNote String   @default("")
+  updatedAt    DateTime @updatedAt
+
+  @@unique([entityType, entityId, locale, field])
+  @@index([locale, status])
+}
+
+model TranslationJob {
+  id          String   @id @default(cuid())
+  locale      String
+  entityType  String
+  entityCount Int      @default(0)
+  status      String   @default("OPEN") // OPEN | EXPORTED | IN_REVIEW | APPROVED
+  glossaryOk  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SubscriptionPlan {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  description  String
+  interval     String   @default("MONTH") // MONTH | TERM | YEAR
+  priceGbp     Int
+  priceUsd     Int
+  priceAud     Int
+  liveCredits  Int      @default(0)
+  isFamilyPlan Boolean  @default(false)
+  maxSeats     Int      @default(1)
+  isPublished  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+}
+
+model UserSubscription {
+  id          String    @id @default(cuid())
+  userId      String
+  planId      String
+  status      String    @default("ACTIVE") // ACTIVE | PAST_DUE | CANCELLED | COMPLETED
+  currency    String    @default("GBP")
+  currentEnd  DateTime
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PaymentInstallment {
+  id          String   @id @default(cuid())
+  orderId     String
+  seqNumber   Int
+  totalCount  Int
+  amountMinor Int
+  currency    String
+  dueDate     DateTime
+  status      String   @default("PENDING") // PENDING | PAID | PAST_DUE | FAILED
+  retryCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model GiftCard {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  currency     String   @default("GBP")
+  initialMinor Int
+  balanceMinor Int
+  recipient    String   @default("")
+  status       String   @default("ACTIVE") // ACTIVE | REDEEMED | EXPIRED
+  createdAt    DateTime @default(now())
+}
+
+model Refund {
+  id          String   @id @default(cuid())
+  orderId     String
+  amountMinor Int
+  currency    String
+  reason      String
+  status      String   @default("RECORDED") // RECORDED | PROCESSED | FAILED
+  createdAt   DateTime @default(now())
+}
+
+model MakeupCredit {
+  id        String   @id @default(cuid())
+  userId    String
+  delta     Int
+  reason    String
+  bookingId String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model TutorComplianceDoc {
+  id          String    @id @default(cuid())
+  mentorId    String
+  marketCode  String    // GB | US | AU | IN
+  checkType   String    // DBS | US_STATE_CHECK | WWCC | POLICE_VERIFICATION
+  status      String    @default("PENDING") // PENDING | VERIFIED | EXPIRED | MISSING
+  expiresAt   DateTime?
+  referenceId String    @default("")
+  updatedAt   DateTime  @updatedAt
+
+  @@index([mentorId, marketCode])
+}
+
+model TutorPayout {
+  id          String   @id @default(cuid())
+  mentorId    String
+  periodLabel String   // e.g., 2026-12
+  currency    String   @default("GBP")
+  amountMinor Int      @default(0)
+  status      String   @default("DRAFT") // DRAFT | APPROVED | PAID
+  createdAt   DateTime @default(now())
+}
+
+model CalendarConnection {
+  id           String   @id @default(cuid())
+  userId       String
+  provider     String   // GOOGLE | OUTLOOK
+  externalId   String   @default("")
+  syncEnabled  Boolean  @default(false)
+  lastSyncedAt DateTime?
+  createdAt    DateTime @default(now())
+}
+
+model ExamBoardMap {
+  id          String @id @default(cuid())
+  marketCode  String // GB | US | AU | IN
+  boardName   String // AQA | Edexcel | OCR | AP | IB | HSC | VCE | ATAR | CBSE | ICSE
+  subjectName String
+  topicCode   String
+  topicTitle  String
+  courseSlug  String
+  coveragePct Int    @default(0)
+}
+
+model MockExam {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  boardName     String
+  marketCode    String
+  durationMins  Int      @default(45)
+  questionsJson String   @default("[]")
+  isPublished   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model MockExamResult {
+  id            String   @id @default(cuid())
+  mockExamId    String
+  userId        String?
+  scorePct      Int
+  indicativeBand String  // Always labelled indicative only
+  weakTopicsJson String  @default("[]")
+  createdAt     DateTime @default(now())
+}
+
+model ParentReport {
+  id           String   @id @default(cuid())
+  userId       String
+  termLabel    String   // e.g. Autumn 2026
+  summary      String
+  attendance   String   @default("N/A")
+  aiUsageCount Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model SpacedRepetitionItem {
+  id           String   @id @default(cuid())
+  userId       String
+  topic        String
+  prompt       String
+  answer       String
+  easeFactor   Float    @default(2.5)
+  intervalDays Int      @default(1)
+  repetitions  Int      @default(0)
+  nextReviewAt DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, nextReviewAt])
+}
+
+model BadgeAward {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeKey  String
+  title     String
+  category  String   @default("MASTERY")
+  awardedAt DateTime @default(now())
+
+  @@unique([userId, badgeKey])
+}
+
+model SafeguardingPolicyPack {
+  id             String  @id @default(cuid())
+  code           String  @unique // UK_CHILDRENS_CODE | US_COPPA_FERPA | AU_ESAFETY | EU_GDPR_ART8 | IN_DPDP
+  marketCode     String
+  title          String
+  minAgeDirect   Int     @default(18)
+  requiresOptIn  Boolean @default(true)
+  retentionNote  String
+  authorityName  String
+  legalStatus    String  @default("COUNSEL_REVIEW_REQUIRED")
+  notes          String  @default("")
+}
+
+model AiUsageLog {
+  id             String   @id @default(cuid())
+  userId         String?
+  locale         String   @default("en-GB")
+  lessonId       String?
+  topic          String   @default("")
+  grounded       Boolean  @default(true)
+  refusedQuiz    Boolean  @default(false)
+  safetyFlagged  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model ConsentRecord {
+  id            String   @id @default(cuid())
+  anonymousId   String
+  userId        String?
+  marketCode    String   @default("GB")
+  policyVersion String   @default("v2.0")
+  essential     Boolean  @default(true)
+  analytics     Boolean  @default(false)
+  marketing     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([marketCode])
+}
+
+model DsarRequest {
+  id          String   @id @default(cuid())
+  userId      String?
+  email       String
+  requestType String   // EXPORT | DELETE
+  status      String   @default("OPEN") // OPEN | VERIFIED | FULFILLED | HELD_LEGAL
+  dueAt       DateTime
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+}
+
+model RetentionPolicy {
+  id           String @id @default(cuid())
+  entityName   String @unique
+  retentionTxt String
+  marketScope  String @default("ALL")
+  legalBasis   String
+}
+
+model Referral {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  referrerId   String?
+  refereeEmail String   @default("")
+  status       String   @default("CREATED") // CREATED | CLAIMED | REWARDED | BLOCKED_SELF
+  createdAt    DateTime @default(now())
+}
+
+model NpsSurvey {
+  id        String   @id @default(cuid())
+  userId    String?
+  score     Int      // 0..10
+  market    String   @default("GB")
+  comment   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model FeatureFlag {
+  key         String   @id
+  enabled     Boolean  @default(false)
+  description String   @default("")
+  scope       String   @default("GLOBAL") // GLOBAL | MARKET | KILL_SWITCH
+  updatedAt   DateTime @updatedAt
+}
