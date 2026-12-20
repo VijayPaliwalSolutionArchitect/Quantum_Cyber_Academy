@@ -62,9 +62,10 @@ All seeded accounts share the local development password **`Quantum@2026!`** (ro
 - [x] **Step 3**: Course catalogue, course detail pages, regional UK/US/AU pages, resources, diagnostic quiz, SEO/GEO (`sitemap.xml`, `robots.txt`, JSON-LD)
 - [x] **Step 4**: Auth & RBAC (with minor guardian consent), payment adapter, timezone-aware live tuition booking
 - [x] **Step 5**: Student learning portal (LMS, quizzes, progress, certificates) & tutor workspace
-- [ ] **Step 6**: Admin CMS (weighted Launch Readiness Score), Enquiry CRM, security/QA pass, final ship
+- [x] **Step 6**: Admin CMS (weighted Launch Readiness Score), Enquiry CRM, security/QA pass, final ship
 
 ## Documentation
 
 - [`docs/PRD_SUMMARY.md`](./docs/PRD_SUMMARY.md) — Approved product direction, divisions, integrity & safeguarding rules
 - [`docs/DATABASE_MIGRATION.md`](./docs/DATABASE_MIGRATION.md) — Switching local `SQLite.db` to production PostgreSQL
+- [`docs/LAUNCH_CHECKLIST.md`](./docs/LAUNCH_CHECKLIST.md) — Pre-production keys, video CDN, safeguarding & legal checklist
