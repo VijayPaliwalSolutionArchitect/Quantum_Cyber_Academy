@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-navy-900 text-ink antialiased;
+    background-image:
+      radial-gradient(ellipse at 75% -15%, rgba(0, 127, 255, 0.18) 0%, transparent 45%),
+      radial-gradient(ellipse at 10% 45%, rgba(139, 124, 255, 0.10) 0%, transparent 42%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(50, 214, 255, 0.25);
+    color: #f5f8fc;
+  }
+}
+
+@layer components {
+  .qca-shell {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-7;
+  }
+
+  .qca-card {
+    @apply rounded-2xl border border-line bg-card-gradient p-6 transition-colors hover:border-line-strong;
+  }
+
+  .qca-feature {
+    @apply rounded-2xl border border-line-strong/80 bg-feature-gradient p-7;
+  }
+
+  .qca-eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.2em] text-quantum-cyan;
+  }
+
+  .qca-gradient-text {
+    @apply bg-gradient-to-r from-[#eafaff] via-[#66dfff] to-[#a99bff] bg-clip-text text-transparent;
+  }
+
+  .qca-input {
+    @apply w-full rounded-xl border border-line bg-navy-850 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-quantum-cyan focus:outline-none focus:ring-2 focus:ring-quantum-cyan/20;
+  }
+
+  .qca-label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-muted;
+  }
+}
