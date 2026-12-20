@@ -68,6 +68,7 @@ All seeded accounts share the local development password **`Quantum@2026!`** (ro
 
 ## Documentation
 
+- [`docs/PRD_QUANTUM_CYBER_ACADEMY_FINAL_v1.0_2026-12-20.md`](./docs/PRD_QUANTUM_CYBER_ACADEMY_FINAL_v1.0_2026-12-20.md) — **Final PRD v1.0** (all 35 pages, 38 APIs, 47 Prisma models, RBAC matrix & full QA playbook)
 - [`docs/PRD_SUMMARY.md`](./docs/PRD_SUMMARY.md) — Approved product direction, divisions, integrity & safeguarding rules
 - [`docs/UI_UX_AND_FEATURE_ENHANCEMENTS_2026-12-20.md`](./docs/UI_UX_AND_FEATURE_ENHANCEMENTS_2026-12-20.md) — Full UI/UX & extended feature roadmap spec
 - [`docs/DATABASE_MIGRATION.md`](./docs/DATABASE_MIGRATION.md) — Switching local `SQLite.db` to production PostgreSQL
