@@ -1234,3 +1234,290 @@ model FeatureFlag {
   scope       String   @default("GLOBAL") // GLOBAL | MARKET | KILL_SWITCH
   updatedAt   DateTime @updatedAt
 }
+
+// ============================================================
+// v3.0 ENTERPRISE MASTER MODELS (LEARNING ENGINE, GUARDIAN,
+// CRISIS/MODERATION, ENTITLEMENTS, CREDENTIALS, AI GOV, OPS)
+// ============================================================
+
+model SkillNode {
+  id          String   @id @default(cuid())
+  code        String   @unique // e.g., MATH.ALG.LINEAR
+  title       String
+  subjectSlug String
+  boardCode   String   @default("GLOBAL")
+  bloomLevel  String   @default("UNDERSTAND") // REMEMBER|UNDERSTAND|APPLY|ANALYZE|EVALUATE|CREATE
+  difficulty  Float    @default(0.5) // 0..1
+  createdAt   DateTime @default(now())
+}
+
+model SkillEdge {
+  id          String @id @default(cuid())
+  fromCode    String // Prerequisite SkillNode.code
+  toCode      String // Dependent SkillNode.code
+
+  @@unique([fromCode, toCode])
+}
+
+model MasteryEstimate {
+  id          String   @id @default(cuid())
+  userId      String
+  skillCode   String
+  probability Float    @default(0.25) // BKT P(L) 0..1
+  confidence  Float    @default(0.2)
+  attempts    Int      @default(0)
+  lastSeenAt  DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, skillCode])
+  @@index([userId])
+}
+
+model QuestionBankItem {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  skillCode     String
+  itemType      String   @default("MCQ") // MCQ|MULTI_SELECT|NUMERIC|FILL_BLANK|ORDERING|CODE|ESSAY_RUBRIC
+  difficulty    Float    @default(0.5)
+  prompt        String
+  optionsJson   String   @default("[]")
+  answerJson    String   @default("{}") // { correctIdx, numericVal, tolerance, order, blank }
+  hintsJson     String   @default("[]")
+  workedSteps   String   @default("")
+  exposureCount Int      @default(0)
+  exposureCap   Int      @default(500)
+  version       Int      @default(1)
+  status        String   @default("ACTIVE") // ACTIVE|RETIRED_LEAK|DRAFT
+  createdAt     DateTime @default(now())
+}
+
+model Entitlement {
+  id          String    @id @default(cuid())
+  userId      String
+  resourceKey String    // e.g., course:ai-engineer-programme | catalog:all
+  source      String    // SCHOOL_SEAT|MEMBERSHIP|PURCHASE|CREDIT|SCHOLARSHIP|TRIAL
+  status      String    @default("ACTIVE") // ACTIVE|GRACE|REVOKED|EXPIRED
+  marketCode  String    @default("GB")
+  expiresAt   DateTime?
+  graceUntil  DateTime?
+  refId       String?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, resourceKey])
+}
+
+model Tenant {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  tenantType   String   @default("SCHOOL") // SCHOOL|CORPORATE
+  customDomain String?
+  primaryColor String   @default("#32D6FF")
+  seatLimit    Int      @default(25)
+  dpaSignedAt  DateTime?
+  createdAt    DateTime @default(now())
+}
+
+model GuardianLink {
+  id             String    @id @default(cuid())
+  minorUserId    String
+  guardianEmail  String
+  guardianName   String
+  role           String    @default("PRIMARY") // PRIMARY|SECONDARY
+  tokenHash      String    @unique
+  status         String    @default("PENDING") // PENDING|VERIFIED|REVOKED|ENDED_AGE_18
+  verifiedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([minorUserId])
+}
+
+model AgeAssuranceRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  marketCode  String   @default("GB")
+  method      String   @default("SELF_DECLARE_PLUS_GUARDIAN")
+  ageBand     String
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model AgeTransitionEvent {
+  id              String    @id @default(cuid())
+  userId          String
+  turns18On       DateTime
+  notified30dAt   DateTime?
+  guardianEndedAt DateTime?
+  status          String    @default("SCHEDULED") // SCHEDULED|NOTIFIED|TRANSITIONED
+  createdAt       DateTime  @default(now())
+}
+
+model CrisisEscalation {
+  id             String    @id @default(cuid())
+  userId         String?
+  marketCode     String    @default("GB")
+  sourceSurface  String    @default("AI_TUTOR")
+  severity       String    @default("CRITICAL")
+  hotlineShown   String
+  status         String    @default("OPEN") // OPEN|ACKNOWLEDGED|RESOLVED
+  acknowledgedAt DateTime?
+  slaMinutes     Int       @default(15)
+  createdAt      DateTime  @default(now())
+}
+
+model ModerationCase {
+  id          String   @id @default(cuid())
+  surface     String   // QA|CLASSROOM_CHAT|UPLOAD|AI_TUTOR
+  category    String   // CONTACT_SHARING|GROOMING_SIGNAL|TOXICITY|PII
+  contentHash String
+  excerpt     String
+  status      String   @default("OPEN") // OPEN|REVIEWED|ESCALATED|DISMISSED
+  createdAt   DateTime @default(now())
+}
+
+model ContactSharingFlag {
+  id          String   @id @default(cuid())
+  userId      String?
+  surface     String
+  patternType String   // EMAIL|PHONE|SOCIAL_HANDLE|EXTERNAL_URL
+  blocked     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model TutorApplication {
+  id           String   @id @default(cuid())
+  fullName     String
+  email        String
+  country      String   @default("GB")
+  timezone     String   @default("Europe/London")
+  subjects     String
+  qualifications String @default("")
+  demoUrl      String   @default("")
+  status       String   @default("APPLIED") // APPLIED|DEMO_REVIEW|CHECKS_PENDING|OFFER|REJECTED
+  createdAt    DateTime @default(now())
+}
+
+model TutorTrainingRecord {
+  id         String   @id @default(cuid())
+  mentorId   String
+  moduleKey  String   // SAFEGUARDING|PEDAGOGY|PLATFORM|AI_POLICY
+  status     String   @default("COMPLETED") // PENDING|COMPLETED|EXPIRED
+  expiresAt  DateTime?
+  updatedAt  DateTime @updatedAt
+
+  @@unique([mentorId, moduleKey])
+}
+
+model VerifiableCredential {
+  id              String    @id @default(cuid())
+  credentialId    String    @unique // urn:uuid:... or QCA-VC-...
+  userId          String
+  recipientName   String
+  courseTitle     String
+  tier            String    @default("COMPLETION") // COMPLETION|ASSESSED|PROCTORED
+  cpdHours        Float     @default(0)
+  vcJsonLd        String
+  proofSignature  String
+  issuedAt        DateTime  @default(now())
+  revokedAt       DateTime?
+}
+
+model CredentialRevocation {
+  id           String   @id @default(cuid())
+  credentialId String   @unique
+  reason       String
+  revokedAt    DateTime @default(now())
+}
+
+model AccommodationPlan {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  extraTimePct  Int       @default(0) // 0 | 25 | 50
+  restBreaks    Boolean   @default(false)
+  readerMode    String    @default("dark")
+  dyslexiaFont  Boolean   @default(false)
+  notes         String    @default("")
+  consentedAt   DateTime?
+  updatedAt     DateTime  @updatedAt
+}
+
+model PromptVersion {
+  id         String   @id @default(cuid())
+  promptKey  String   // socratic_tutor | quiz_drafter
+  version    Int
+  owner      String   @default("AI Platform Lead")
+  evalPassed Boolean  @default(false)
+  content    String
+  status     String   @default("ACTIVE") // DRAFT|ACTIVE|ROLLED_BACK
+  createdAt  DateTime @default(now())
+
+  @@unique([promptKey, version])
+}
+
+model EvalRun {
+  id                String   @id @default(cuid())
+  suiteName         String
+  groundedness      Float
+  citationPrecision Float
+  leakRefusalRate   Float
+  injectionPassRate Float
+  caseCount         Int
+  passed            Boolean
+  createdAt         DateTime @default(now())
+}
+
+model AiCostLedger {
+  id         String   @id @default(cuid())
+  marketCode String   @default("GB")
+  modelName  String
+  tokensIn   Int      @default(0)
+  tokensOut  Int      @default(0)
+  costMinor  Int      @default(0) // micro-units/pence
+  createdAt  DateTime @default(now())
+}
+
+model AiActRiskRecord {
+  id                 String   @id @default(cuid())
+  systemName         String   @unique
+  annexCategory      String   // ANNEX_III_EDUCATION|LIMITED_RISK
+  emotionRecognition String   @default("PROHIBITED_DISABLED") // Hard policy
+  humanOversight     String
+  conformityStatus   String   @default("IN_PROGRESS") // IN_PROGRESS|COUNSEL_PENDING|CONFORMANT
+  updatedAt          DateTime @updatedAt
+}
+
+model DeferredRevenueSchedule {
+  id          String   @id @default(cuid())
+  orderId     String
+  periodLabel String
+  currency    String
+  amountMinor Int
+  recognized  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model EventOutbox {
+  id          String    @id @default(cuid())
+  eventType   String
+  payloadJson String
+  status      String    @default("PENDING") // PENDING|DISPATCHED|FAILED
+  createdAt   DateTime  @default(now())
+  dispatchedAt DateTime?
+}
+
+model JobRun {
+  id        String   @id @default(cuid())
+  jobName   String
+  status    String   @default("COMPLETED") // PENDING|RUNNING|COMPLETED|DLQ
+  attempts  Int      @default(1)
+  lastError String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model IdempotencyRecord {
+  key          String   @id
+  responseJson String
+  statusCode   Int      @default(200)
+  createdAt    DateTime @default(now())
+}

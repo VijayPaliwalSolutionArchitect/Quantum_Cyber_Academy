@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { buildSignedCredential } from "../src/lib/credentials";
 
 const prisma = new PrismaClient();
 
@@ -1853,6 +1854,204 @@ Respecting those boundaries keeps curiosity rigorous instead of sensational.`,
       status: "ACTIVE",
     },
   });
+
+  // ------------------------------------------------------------------
+  // 11. v3.0 ENTERPRISE MASTER SEED DATA
+  // ------------------------------------------------------------------
+  const skillNodes = [
+    { code: "MATH.ALG.LINEAR", title: "Linear Equations & Balance", subjectSlug: "mathematics", boardCode: "AQA", bloomLevel: "APPLY", difficulty: 0.3 },
+    { code: "MATH.ALG.QUAD", title: "Quadratic Equations & Discriminant", subjectSlug: "mathematics", boardCode: "AQA", bloomLevel: "ANALYZE", difficulty: 0.55 },
+    { code: "MATH.CALC.DERIV", title: "Derivatives & Rates of Change", subjectSlug: "mathematics", boardCode: "AP", bloomLevel: "APPLY", difficulty: 0.7 },
+    { code: "AI.LLM.TOKENS", title: "Tokens, Context Windows & LLMs", subjectSlug: "artificial-intelligence", boardCode: "GLOBAL", bloomLevel: "UNDERSTAND", difficulty: 0.35 },
+    { code: "AI.RAG.EMBED", title: "Embeddings & Cosine Similarity", subjectSlug: "artificial-intelligence", boardCode: "GLOBAL", bloomLevel: "APPLY", difficulty: 0.6 },
+    { code: "AI.AGENT.TOOLS", title: "Tool Calling & Agent Safeguards", subjectSlug: "artificial-intelligence", boardCode: "GLOBAL", bloomLevel: "EVALUATE", difficulty: 0.75 },
+    { code: "QC.BIT.SUPERPOS", title: "Qubits, Superposition & Hadamard", subjectSlug: "artificial-intelligence", boardCode: "GLOBAL", bloomLevel: "UNDERSTAND", difficulty: 0.5 },
+  ];
+  for (const sn of skillNodes) {
+    await prisma.skillNode.upsert({ where: { code: sn.code }, update: {}, create: sn });
+  }
+
+  const edges = [
+    { fromCode: "MATH.ALG.LINEAR", toCode: "MATH.ALG.QUAD" },
+    { fromCode: "MATH.ALG.QUAD", toCode: "MATH.CALC.DERIV" },
+    { fromCode: "AI.LLM.TOKENS", toCode: "AI.RAG.EMBED" },
+    { fromCode: "AI.RAG.EMBED", toCode: "AI.AGENT.TOOLS" },
+    { fromCode: "MATH.ALG.LINEAR", toCode: "QC.BIT.SUPERPOS" },
+  ];
+  for (const e of edges) {
+    await prisma.skillEdge.upsert({
+      where: { fromCode_toCode: { fromCode: e.fromCode, toCode: e.toCode } },
+      update: {},
+      create: e,
+    });
+  }
+
+  const qbItems = [
+    {
+      code: "QB-ALG-01",
+      skillCode: "MATH.ALG.LINEAR",
+      itemType: "NUMERIC",
+      difficulty: 0.35,
+      prompt: "Solve 3x + 5 = 20. Enter the numeric value of x.",
+      optionsJson: j([]),
+      answerJson: j({ numericVal: 5, tolerance: 0.01 }),
+      hintsJson: j(["Subtract 5 from both sides first.", "Then divide 15 by 3."]),
+      workedSteps: "3x + 5 = 20 → 3x = 15 → x = 5.",
+    },
+    {
+      code: "QB-ALG-02",
+      skillCode: "MATH.ALG.QUAD",
+      itemType: "MCQ",
+      difficulty: 0.55,
+      prompt: "For ax² + bx + c = 0, if Δ = b² − 4ac = 0, how many distinct real roots exist?",
+      optionsJson: j(["0 real roots", "1 repeated real root", "2 distinct real roots"]),
+      answerJson: j({ correctIdx: 1 }),
+      hintsJson: j(["Look at ±√Δ in the quadratic formula."]),
+      workedSteps: "When Δ = 0, ±√0 = 0 so both roots collapse to −b / (2a).",
+    },
+    {
+      code: "QB-AI-01",
+      skillCode: "AI.RAG.EMBED",
+      itemType: "FILL_BLANK",
+      difficulty: 0.55,
+      prompt: "Which metric measures the angle between two embedding vectors? (2 words, e.g., ______ similarity)",
+      optionsJson: j([]),
+      answerJson: j({ blank: "cosine" }),
+      hintsJson: j(["It equals (a · b) / (||a|| ||b||)."]),
+      workedSteps: "Cosine similarity compares semantic direction independent of vector length.",
+    },
+    {
+      code: "QB-AI-02",
+      skillCode: "AI.AGENT.TOOLS",
+      itemType: "MULTI_SELECT",
+      difficulty: 0.72,
+      prompt: "Select ALL essential safeguards for production tool-calling AI agents:",
+      optionsJson: j([
+        "Maximum iteration / step caps",
+        "Unrestricted admin credentials",
+        "Human approval for destructive or financial actions",
+        "Structured tool call tracing",
+      ]),
+      answerJson: j({ correctIndices: [0, 2, 3] }),
+      hintsJson: j(["Think least-privilege and observability."]),
+      workedSteps: "Never grant unrestricted credentials; enforce step caps, human approval, and tracing.",
+    },
+    {
+      code: "QB-QC-01",
+      skillCode: "QC.BIT.SUPERPOS",
+      itemType: "NUMERIC",
+      difficulty: 0.5,
+      prompt: "After applying a Hadamard gate (H) to |0⟩, what percentage probability do you get for measuring |1⟩?",
+      optionsJson: j([]),
+      answerJson: j({ numericVal: 50, tolerance: 0.5 }),
+      hintsJson: j(["H|0⟩ = (|0⟩ + |1⟩) / √2, then square the amplitude."]),
+      workedSteps: "|1/√2|² = 0.5 = 50%.",
+    },
+  ];
+  for (const item of qbItems) {
+    await prisma.questionBankItem.upsert({ where: { code: item.code }, update: {}, create: item });
+  }
+
+  // Entitlement seed for demo student
+  if ((await prisma.entitlement.count({ where: { userId: studentUser.id } })) === 0) {
+    await prisma.entitlement.create({
+      data: {
+        userId: studentUser.id,
+        resourceKey: "course:ai-engineer-programme",
+        source: "PURCHASE",
+        status: "ACTIVE",
+        marketCode: "GB",
+      },
+    });
+  }
+
+  // Demo W3C Verifiable Credential / Open Badges 3.0 record
+  const vcId = "QCA-VC-DEMO-2026";
+  const vcSigned = buildSignedCredential({
+    credentialId: vcId,
+    recipientName: studentUser.fullName,
+    courseTitle: "AI Engineer: Fundamentals to Production (Demo Preview)",
+    tier: "ASSESSED",
+    cpdHours: 48,
+    issuedAt: new Date("2026-12-20T00:00:00Z"),
+  });
+  await prisma.verifiableCredential.upsert({
+    where: { credentialId: vcId },
+    update: {},
+    create: {
+      credentialId: vcId,
+      userId: studentUser.id,
+      recipientName: studentUser.fullName,
+      courseTitle: "AI Engineer: Fundamentals to Production (Demo Preview)",
+      tier: "ASSESSED",
+      cpdHours: 48,
+      vcJsonLd: vcSigned.canonical,
+      proofSignature: vcSigned.signature,
+      issuedAt: new Date("2026-12-20T00:00:00Z"),
+    },
+  });
+
+  // AI Governance: Prompt Registry, Eval Run, EU AI Act Risk Record
+  await prisma.promptVersion.upsert({
+    where: { promptKey_version: { promptKey: "socratic_tutor", version: 1 } },
+    update: {},
+    create: {
+      promptKey: "socratic_tutor",
+      version: 1,
+      owner: "Vijay Paliwal",
+      evalPassed: true,
+      content: "Cite ONLY approved lesson notes. Refuse graded quiz answers. Offer Socratic hints. Flag crisis/safety keywords immediately. Distinguish empirical science vs philosophical hypotheses.",
+      status: "ACTIVE",
+    },
+  });
+
+  if ((await prisma.evalRun.count()) === 0) {
+    await prisma.evalRun.create({
+      data: {
+        suiteName: "qca-socratic-golden-v3",
+        groundedness: 0.96,
+        citationPrecision: 0.93,
+        leakRefusalRate: 1.0,
+        injectionPassRate: 1.0,
+        caseCount: 40,
+        passed: true,
+      },
+    });
+  }
+
+  const aiActRecords = [
+    { systemName: "Socratic Study Companion", annexCategory: "LIMITED_RISK", emotionRecognition: "PROHIBITED_DISABLED", humanOversight: "Approved corpus only + guardian transparency + safeguarding escalation", conformityStatus: "COUNSEL_PENDING" },
+    { systemName: "Mock Exam Indicative Bands", annexCategory: "ANNEX_III_EDUCATION", emotionRecognition: "PROHIBITED_DISABLED", humanOversight: "Human tutor review & learner appeal path required before any consequential decision", conformityStatus: "COUNSEL_PENDING" },
+    { systemName: "Assessment Focus-Lock (No Biometrics)", annexCategory: "ANNEX_III_EDUCATION", emotionRecognition: "PROHIBITED_DISABLED", humanOversight: "Human invigilator default; zero webcam emotion or attention scoring anywhere", conformityStatus: "CONFORMANT" },
+  ];
+  for (const ar of aiActRecords) {
+    await prisma.aiActRiskRecord.upsert({ where: { systemName: ar.systemName }, update: {}, create: ar });
+  }
+
+  // Tutor training records
+  for (const modKey of ["SAFEGUARDING", "PEDAGOGY", "PLATFORM", "AI_POLICY"]) {
+    await prisma.tutorTrainingRecord.upsert({
+      where: { mentorId_moduleKey: { mentorId: vijayProfile.id, moduleKey: modKey } },
+      update: {},
+      create: { mentorId: vijayProfile.id, moduleKey: modKey, status: "COMPLETED" },
+    });
+    await prisma.tutorTrainingRecord.upsert({
+      where: { mentorId_moduleKey: { mentorId: ajayProfile.id, moduleKey: modKey } },
+      update: {},
+      create: { mentorId: ajayProfile.id, moduleKey: modKey, status: modKey === "SAFEGUARDING" ? "PENDING" : "COMPLETED" },
+    });
+  }
+
+  // Seed one outbox & job run entry for /admin/v3 visibility
+  if ((await prisma.jobRun.count()) === 0) {
+    await prisma.jobRun.createMany({
+      data: [
+        { jobName: "fx_rates_refresh", status: "COMPLETED", attempts: 1 },
+        { jobName: "retention_purge_dryrun", status: "COMPLETED", attempts: 1 },
+        { jobName: "email_reminder_dispatch_sample", status: "PENDING", attempts: 1, lastError: "Resend API key not configured (local dev mode)" },
+      ],
+    });
+  }
 
   console.log("Seed complete!");
   console.log("Demo accounts (local dev password: Quantum@2026!):");
