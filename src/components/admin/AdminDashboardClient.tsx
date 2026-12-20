@@ -350,6 +350,9 @@ export function AdminDashboardClient({
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Link href="/admin/international" className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:border-amber-400">
+                International Ops ↗
+              </Link>
               <Link href="/admin/editor" className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-navy-800 px-3.5 py-2 text-xs font-semibold text-quantum-cyan hover:border-quantum-cyan">
                 Split-Pane Lesson Studio ↗
               </Link>

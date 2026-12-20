@@ -53,7 +53,11 @@ export function SiteFooter() {
               <li><Link href="/resources" className="hover:text-quantum-cyan">Learning Resources</Link></li>
               <li><Link href="/diagnostic" className="hover:text-quantum-cyan">Free Diagnostic Quiz</Link></li>
               <li><Link href="/labs" className="hover:text-quantum-cyan">Interactive STEM Labs</Link></li>
+              <li><Link href="/quantum-lab" className="hover:text-quantum-cyan">Quantum Simulator (QC01)</Link></li>
+              <li><Link href="/mock-exams" className="hover:text-quantum-cyan">Mock Exams &amp; Boards</Link></li>
+              <li><Link href="/review" className="hover:text-quantum-cyan">Spaced Repetition</Link></li>
               <li><Link href="/b2b" className="hover:text-quantum-cyan">Schools &amp; Corporate B2B</Link></li>
+              <li><Link href="/plans" className="hover:text-quantum-cyan">Plans &amp; Gift Cards</Link></li>
               <li><Link href="/pricing" className="hover:text-quantum-cyan">Pricing (GBP/USD/AUD/INR)</Link></li>
             </ul>
           </div>
@@ -69,6 +73,8 @@ export function SiteFooter() {
               <li><Link href="/contact" className="hover:text-quantum-cyan">Contact &amp; Enquiries</Link></li>
               <li><Link href="/parent" className="hover:text-quantum-cyan">Parent / Guardian Portal</Link></li>
               <li><Link href="/safeguarding" className="hover:text-quantum-cyan">Safeguarding &amp; Minors</Link></li>
+              <li><Link href="/outcomes" className="hover:text-quantum-cyan">Honest Outcomes</Link></li>
+              <li><Link href="/status" className="hover:text-quantum-cyan">System Status</Link></li>
               <li><Link href="/privacy" className="hover:text-quantum-cyan">Privacy &amp; Terms</Link></li>
             </ul>
           </div>
