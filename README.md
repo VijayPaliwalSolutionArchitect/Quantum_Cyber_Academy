@@ -61,7 +61,7 @@ All seeded accounts share the local development password **`Quantum@2026!`** (ro
 - [x] **Step 2**: Public brand website (Framer Motion 14-section homepage, interactive quantum canvas, 3 divisions, mentors, pricing, contact CRM, legal)
 - [x] **Step 3**: Course catalogue, course detail pages, regional UK/US/AU pages, resources, diagnostic quiz, SEO/GEO (`sitemap.xml`, `robots.txt`, JSON-LD)
 - [x] **Step 4**: Auth & RBAC (with minor guardian consent), payment adapter, timezone-aware live tuition booking
-- [ ] **Step 5**: Student learning portal (LMS, quizzes, progress, certificates) & tutor workspace
+- [x] **Step 5**: Student learning portal (LMS, quizzes, progress, certificates) & tutor workspace
 - [ ] **Step 6**: Admin CMS (weighted Launch Readiness Score), Enquiry CRM, security/QA pass, final ship
 
 ## Documentation
