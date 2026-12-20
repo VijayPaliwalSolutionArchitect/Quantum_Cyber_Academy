@@ -1,0 +1,211 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X, ArrowUpRight, Globe, Sparkles } from "lucide-react";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
+import { SITE, type CurrencyCode } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import { buttonClasses } from "@/components/ui/button";
+
+const NAV_LINKS = [
+  { href: "/subjects", label: "Explore" },
+  { href: "/courses", label: "Courses" },
+  { href: "/live-tuition", label: "Live Tuition" },
+  { href: "/mentors", label: "Mentors" },
+  { href: "/resources", label: "Resources" },
+  { href: "/diagnostic", label: "Diagnostic" },
+];
+
+export function SiteHeader({
+  announcement,
+}: {
+  announcement?: { enabled: boolean; text: string; link: string };
+}) {
+  const pathname = usePathname();
+  const { currency, setCurrency } = usePreferences();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [bannerOpen, setBannerOpen] = useState(true);
+
+  const showBanner = Boolean(announcement?.enabled && announcement.text && bannerOpen);
+
+  return (
+    <header className="sticky top-0 z-40">
+      <AnimatePresence>
+        {showBanner && announcement && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden border-b border-quantum-cyan/20 bg-gradient-to-r from-[#0a233d] via-[#131d40] to-[#0a233d]"
+          >
+            <div className="qca-shell flex items-center justify-between gap-3 py-2 text-xs">
+              <Link
+                href={announcement.link || "/live-tuition"}
+                className="flex flex-1 items-center justify-center gap-2 text-center text-ink-secondary transition hover:text-quantum-cyan"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-quantum-cyan" />
+                <span className="line-clamp-1">{announcement.text}</span>
+                <span className="hidden font-semibold text-quantum-cyan sm:inline">
+                  Learn more →
+                </span>
+              </Link>
+              <button
+                onClick={() => setBannerOpen(false)}
+                aria-label="Dismiss announcement"
+                className="rounded p-0.5 text-ink-muted hover:text-ink"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="border-b border-line-subtle/90 bg-[#07111F]/80 backdrop-blur-xl">
+        <div className="qca-shell flex h-[72px] items-center justify-between gap-4">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+            <div className="relative grid h-9 w-9 place-items-center rounded-xl border border-quantum-cyan/50 bg-gradient-to-br from-navy-750 to-navy-900 font-display text-base font-extrabold text-quantum-cyan shadow-[0_0_24px_rgba(50,214,255,0.22)] transition group-hover:scale-105">
+              Q
+            </div>
+            <div className="leading-tight">
+              <p className="font-display text-[13px] font-extrabold tracking-[0.06em] text-ink">
+                QUANTUM <span className="text-quantum-cyan">CYBER</span>
+              </p>
+              <p className="text-[10px] font-semibold tracking-[0.22em] text-ink-muted">
+                ACADEMY
+              </p>
+            </div>
+          </Link>
+
+          <nav className="hidden items-center gap-1 lg:flex">
+            {NAV_LINKS.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== "/" && pathname.startsWith(item.href));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "relative rounded-lg px-3 py-2 text-[13px] font-medium transition",
+                    active ? "text-quantum-cyan" : "text-ink-secondary hover:text-ink"
+                  )}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-dot"
+                      className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-quantum-cyan shadow-[0_0_10px_rgba(50,214,255,0.7)]"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <div className="hidden items-center gap-1 rounded-xl border border-line bg-navy-850/90 px-2 py-1 sm:flex">
+              <Globe className="h-3.5 w-3.5 text-ink-muted" />
+              <select
+                aria-label="Select currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                className="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer"
+              >
+                <option value="GBP" className="bg-navy-900">GBP £</option>
+                <option value="USD" className="bg-navy-900">USD $</option>
+                <option value="AUD" className="bg-navy-900">AUD A$</option>
+              </select>
+            </div>
+
+            <Link
+              href="/contact"
+              className={buttonClasses("ghost", "sm", "hidden md:inline-flex")}
+            >
+              Enquire
+            </Link>
+
+            <Link
+              href="/courses"
+              className={buttonClasses("primary", "sm", "hidden sm:inline-flex")}
+            >
+              Explore Courses
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+
+            <button
+              aria-label="Toggle navigation menu"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-navy-850 text-ink lg:hidden"
+            >
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="border-b border-line bg-[#081322]/98 backdrop-blur-2xl lg:hidden"
+          >
+            <div className="qca-shell flex flex-col gap-1 py-4">
+              {NAV_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-secondary hover:bg-navy-800 hover:text-quantum-cyan"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Link
+                href="/pricing"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-secondary hover:bg-navy-800 hover:text-quantum-cyan"
+              >
+                Pricing
+              </Link>
+              <Link
+                href="/about"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-secondary hover:bg-navy-800 hover:text-quantum-cyan"
+              >
+                Our Philosophy
+              </Link>
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+                <select
+                  aria-label="Select currency"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                  className="rounded-lg border border-line bg-navy-850 px-3 py-2 text-xs font-semibold text-ink"
+                >
+                  <option value="GBP">GBP £</option>
+                  <option value="USD">USD $</option>
+                  <option value="AUD">AUD A$</option>
+                </select>
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className={buttonClasses("primary", "sm", "flex-1")}
+                >
+                  Enquire · {SITE.shortName}
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}

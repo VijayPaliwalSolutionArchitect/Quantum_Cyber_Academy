@@ -9,45 +9,115 @@
   }
 
   body {
-    @apply bg-navy-900 text-ink antialiased;
+    @apply bg-navy-900 text-ink antialiased overflow-x-hidden;
     background-image:
-      radial-gradient(ellipse at 75% -15%, rgba(0, 127, 255, 0.18) 0%, transparent 45%),
-      radial-gradient(ellipse at 10% 45%, rgba(139, 124, 255, 0.10) 0%, transparent 42%);
+      radial-gradient(ellipse 80% 55% at 72% -10%, rgba(0, 127, 255, 0.20) 0%, transparent 58%),
+      radial-gradient(ellipse 60% 45% at 10% 32%, rgba(139, 124, 255, 0.12) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 88% 78%, rgba(50, 214, 255, 0.08) 0%, transparent 50%);
     background-attachment: fixed;
   }
 
   ::selection {
-    background: rgba(50, 214, 255, 0.25);
+    background: rgba(50, 214, 255, 0.28);
     color: #f5f8fc;
   }
 }
 
 @layer components {
   .qca-shell {
-    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-7;
+    @apply mx-auto w-full max-w-[1260px] px-5 sm:px-7;
+  }
+
+  .qca-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(50, 214, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(50, 214, 255, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
   }
 
   .qca-card {
-    @apply rounded-2xl border border-line bg-card-gradient p-6 transition-colors hover:border-line-strong;
+    @apply relative overflow-hidden rounded-2xl border border-line/80 bg-[#0d192c]/85 p-6 backdrop-blur-md transition-all duration-300 hover:border-quantum-cyan/40 hover:shadow-[0_18px_50px_rgba(0,0,0,0.45)];
+  }
+
+  .qca-glass {
+    @apply rounded-2xl border border-white/10 bg-[#0d192c]/70 backdrop-blur-xl;
   }
 
   .qca-feature {
-    @apply rounded-2xl border border-line-strong/80 bg-feature-gradient p-7;
+    @apply relative overflow-hidden rounded-3xl border border-line-strong/80 bg-gradient-to-br from-[#0f253f]/95 via-[#111d36]/95 to-[#161a39]/95 p-7 sm:p-8 shadow-panel;
   }
 
   .qca-eyebrow {
-    @apply text-[11px] font-bold uppercase tracking-[0.2em] text-quantum-cyan;
+    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-quantum-cyan;
   }
 
   .qca-gradient-text {
-    @apply bg-gradient-to-r from-[#eafaff] via-[#66dfff] to-[#a99bff] bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-[#f0fbff] via-[#5ce1ff] to-[#a79bff] bg-clip-text text-transparent;
+  }
+
+  .qca-gradient-amber {
+    @apply bg-gradient-to-r from-[#fff3d6] via-[#ffbd59] to-[#ff8e72] bg-clip-text text-transparent;
   }
 
   .qca-input {
-    @apply w-full rounded-xl border border-line bg-navy-850 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-quantum-cyan focus:outline-none focus:ring-2 focus:ring-quantum-cyan/20;
+    @apply w-full rounded-xl border border-line bg-navy-850/90 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition focus:border-quantum-cyan focus:outline-none focus:ring-2 focus:ring-quantum-cyan/20;
   }
 
   .qca-label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-muted;
   }
+
+  .qca-divider {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-line-strong/70 to-transparent;
+  }
+}
+
+/* Subtle dark-mode Markdown + KaTeX typography */
+.qca-prose {
+  @apply text-[15px] leading-relaxed text-ink-secondary;
+}
+.qca-prose h2 {
+  @apply mt-8 mb-3 font-display text-2xl font-bold tracking-tight text-ink;
+}
+.qca-prose h3 {
+  @apply mt-6 mb-2 font-display text-lg font-bold text-ink;
+}
+.qca-prose p {
+  @apply my-4;
+}
+.qca-prose ul {
+  @apply my-4 list-disc space-y-1.5 pl-6;
+}
+.qca-prose ol {
+  @apply my-4 list-decimal space-y-1.5 pl-6;
+}
+.qca-prose strong {
+  @apply font-semibold text-ink;
+}
+.qca-prose blockquote {
+  @apply my-5 rounded-r-xl border-l-2 border-quantum-cyan bg-quantum-cyan/5 px-5 py-3 text-ink;
+}
+.qca-prose code {
+  @apply rounded-md bg-navy-800 px-1.5 py-0.5 font-mono text-[13px] text-quantum-cyan;
+}
+.qca-prose pre {
+  @apply my-5 overflow-x-auto rounded-2xl border border-line bg-[#060d18] p-4;
+}
+.qca-prose pre code {
+  @apply bg-transparent p-0 text-[13px] leading-relaxed text-[#dbeafe];
+}
+.qca-prose a {
+  @apply text-quantum-cyan underline decoration-quantum-cyan/40 underline-offset-4 hover:decoration-quantum-cyan;
+}
+.qca-prose .katex-display {
+  @apply my-5 overflow-x-auto rounded-xl border border-line/60 bg-navy-850/70 px-4 py-3 text-ink;
+}
+.qca-prose table {
+  @apply my-5 w-full border-collapse overflow-hidden rounded-xl border border-line text-left text-sm;
+}
+.qca-prose th {
+  @apply border-b border-line bg-navy-800 px-4 py-2.5 font-semibold text-ink;
+}
+.qca-prose td {
+  @apply border-b border-line/60 px-4 py-2.5;
 }

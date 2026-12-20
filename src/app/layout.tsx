@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SITE } from "@/lib/constants";
+import { getAnnouncementSettings } from "@/lib/data";
+import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
+import { ScrollProgressBar } from "@/components/motion/MotionPrimitives";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export const metadata: Metadata = {
   title: {
@@ -10,13 +15,22 @@ export const metadata: Metadata = {
   description:
     "Explore online AI, programming, mathematics, physics, chemistry and rational inquiry courses with expert mentors. Learn at your own pace or book personalised online tuition.",
   metadataBase: new URL(SITE.defaultUrl),
+  openGraph: {
+    title: `Learn Beyond the Boundaries | ${SITE.name}`,
+    description:
+      "Explore AI, science, technology and mathematics through practical courses and expert online mentoring.",
+    type: "website",
+    siteName: SITE.name,
+  },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const announcement = await getAnnouncementSettings();
+
   return (
     <html lang="en">
       <head>
@@ -27,7 +41,14 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen font-sans">{children}</body>
+      <body className="flex min-h-screen flex-col font-sans">
+        <PreferencesProvider>
+          <ScrollProgressBar />
+          <SiteHeader announcement={announcement} />
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
+        </PreferencesProvider>
+      </body>
     </html>
   );
 }
