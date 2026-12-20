@@ -32,7 +32,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     try {
       const savedCurr = localStorage.getItem("qca_currency") as CurrencyCode | null;
-      if (savedCurr === "GBP" || savedCurr === "USD" || savedCurr === "AUD") {
+      if (savedCurr === "GBP" || savedCurr === "USD" || savedCurr === "AUD" || savedCurr === "INR") {
         setCurrencyState(savedCurr);
       }
       const savedTz = localStorage.getItem("qca_timezone");

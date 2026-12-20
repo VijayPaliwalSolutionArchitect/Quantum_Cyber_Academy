@@ -35,6 +35,25 @@
     background-size: 56px 56px;
   }
 
+  /* Division Signature Motifs (§3.1) */
+  .qca-motif-neural {
+    background-image:
+      radial-gradient(rgba(50, 214, 255, 0.16) 1px, transparent 1px),
+      linear-gradient(to right, rgba(50, 214, 255, 0.05) 1px, transparent 1px);
+    background-size: 28px 28px, 56px 56px;
+  }
+  .qca-motif-geometric {
+    background-image:
+      linear-gradient(30deg, rgba(76, 154, 255, 0.06) 12%, transparent 12.5%, transparent 87%, rgba(76, 154, 255, 0.06) 87.5%),
+      linear-gradient(150deg, rgba(76, 154, 255, 0.06) 12%, transparent 12.5%, transparent 87%, rgba(76, 154, 255, 0.06) 87.5%);
+    background-size: 48px 84px;
+  }
+  .qca-motif-contemplative {
+    background-image:
+      radial-gradient(circle at center, rgba(157, 140, 255, 0.09) 0%, transparent 45%),
+      repeating-radial-gradient(circle at center, rgba(157, 140, 255, 0.04) 0px, rgba(157, 140, 255, 0.04) 1px, transparent 1px, transparent 28px);
+  }
+
   .qca-card {
     @apply relative overflow-hidden rounded-2xl border border-line/80 bg-[#0d192c]/85 p-6 backdrop-blur-md transition-all duration-300 hover:border-quantum-cyan/40 hover:shadow-[0_18px_50px_rgba(0,0,0,0.45)];
   }
@@ -120,4 +139,67 @@
 }
 .qca-prose td {
   @apply border-b border-line/60 px-4 py-2.5;
+}
+
+/* Reader Modes for Long-Form Study (Dark / Soft Paper Light / High Contrast WCAG 2.2 AA) */
+[data-reader-theme="paper"] {
+  background: #f6f3eb !important;
+  color: #1f2937 !important;
+  border-color: #d6cfc0 !important;
+}
+[data-reader-theme="paper"] .qca-prose,
+[data-reader-theme="paper"] .qca-prose p,
+[data-reader-theme="paper"] .qca-prose li,
+[data-reader-theme="paper"] .qca-prose td {
+  color: #293241 !important;
+}
+[data-reader-theme="paper"] .qca-prose h1,
+[data-reader-theme="paper"] .qca-prose h2,
+[data-reader-theme="paper"] .qca-prose h3,
+[data-reader-theme="paper"] .qca-prose strong,
+[data-reader-theme="paper"] .qca-prose th {
+  color: #0f172a !important;
+}
+[data-reader-theme="paper"] .qca-prose blockquote {
+  background: #e9f2f7 !important;
+  border-left-color: #0284c7 !important;
+  color: #0f172a !important;
+}
+[data-reader-theme="paper"] .qca-prose code {
+  background: #e5e0d5 !important;
+  color: #0369a1 !important;
+}
+[data-reader-theme="paper"] .qca-prose pre {
+  background: #111827 !important;
+}
+[data-reader-theme="paper"] .qca-prose .katex-display {
+  background: #ebe6da !important;
+  border-color: #cfc7b4 !important;
+  color: #0f172a !important;
+}
+
+[data-reader-theme="contrast"] {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+[data-reader-theme="contrast"] .qca-prose,
+[data-reader-theme="contrast"] .qca-prose p,
+[data-reader-theme="contrast"] .qca-prose li,
+[data-reader-theme="contrast"] .qca-prose td,
+[data-reader-theme="contrast"] .qca-prose h1,
+[data-reader-theme="contrast"] .qca-prose h2,
+[data-reader-theme="contrast"] .qca-prose h3,
+[data-reader-theme="contrast"] .qca-prose strong {
+  color: #ffffff !important;
+}
+[data-reader-theme="contrast"] .qca-prose code {
+  background: #111111 !important;
+  color: #00ffff !important;
+  border: 1px solid #00ffff !important;
+}
+[data-reader-theme="contrast"] .qca-prose blockquote {
+  background: #0a0a0a !important;
+  border-left: 4px solid #ffff00 !important;
+  color: #ffffff !important;
 }

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { SITE } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { PrintButton } from "@/components/ui/PrintButton";
+import { QrCodeSvg } from "@/components/ui/QrCodeSvg";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,13 @@ export default async function CertificatePage({
               <p className="text-ink-faint uppercase tracking-wider">Verification ID</p>
               <p className="mt-1 font-mono font-semibold text-quantum-cyan">{cert.verificationCode}</p>
             </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center gap-2">
+            <QrCodeSvg value={`${SITE.defaultUrl}/certificates/${cert.verificationCode}`} size={90} />
+            <span className="text-[10px] text-ink-faint">
+              Tamper-evident credential fingerprint · Publicly verifiable URL
+            </span>
           </div>
         </div>
       </div>

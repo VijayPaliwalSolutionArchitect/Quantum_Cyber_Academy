@@ -15,13 +15,17 @@ export const metadata = {
 };
 
 export default async function PricingPage() {
-  const [flagships, sampleTuition] = await Promise.all([
+  const [flagships, sampleTuition, creditPacks] = await Promise.all([
     prisma.course.findMany({
       where: { isFlagship: true, status: "PUBLISHED" },
       orderBy: { code: "asc" },
     }),
     prisma.tuitionOffering.findMany({
       where: { isPublished: true, isFeatured: true },
+      orderBy: { sortOrder: "asc" },
+    }),
+    prisma.tuitionCreditPack.findMany({
+      where: { isPublished: true },
       orderBy: { sortOrder: "asc" },
     }),
   ]);
@@ -138,6 +142,30 @@ export default async function PricingPage() {
           </div>
         </div>
       </section>
+
+      {creditPacks.length > 0 && (
+        <section className="mb-16">
+          <h2 className="mb-5 font-display text-2xl font-bold text-ink">Tuition Credit Packs</h2>
+          <div className="grid gap-6 md:grid-cols-2">
+            {creditPacks.map((p) => (
+              <SpotlightCard key={p.id} className="flex flex-col p-7">
+                <Badge tone="amber" className="mb-3 w-fit">{p.credits} Live Session Credits</Badge>
+                <h3 className="font-display text-xl font-bold text-ink">{p.title}</h3>
+                <p className="mt-2 text-sm text-ink-muted">{p.description}</p>
+                <div className="mt-5 flex items-baseline justify-between border-t border-line/70 pt-4">
+                  <PriceDisplay
+                    priceGbp={p.priceGbp}
+                    priceUsd={p.priceUsd}
+                    priceAud={p.priceAud}
+                    className="font-display text-3xl font-extrabold text-quantum-cyan"
+                  />
+                  <span className="text-[11px] text-ink-faint">{p.savingsNote}</span>
+                </div>
+              </SpotlightCard>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="qca-feature flex flex-wrap items-center justify-between gap-6">
         <div>

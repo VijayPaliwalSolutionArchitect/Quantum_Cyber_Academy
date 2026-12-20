@@ -26,11 +26,13 @@ model User {
   ageGroup            String    @default("ADULT_18_PLUS") // AGE_10_13 | AGE_14_17 | ADULT_18_PLUS
   country             String    @default("GB")
   timezone            String    @default("Europe/London")
-  preferredCurrency   String    @default("GBP") // GBP | USD | AUD
+  preferredCurrency   String    @default("GBP") // GBP | USD | AUD | INR
   emailVerified       Boolean   @default(false)
   verificationToken   String?
   resetToken          String?
   resetTokenExpiresAt DateTime?
+  mfaEnabled          Boolean   @default(false)
+  mfaSecret           String?
   avatarUrl           String?
   isActive            Boolean   @default(true)
   createdAt           DateTime  @default(now())
@@ -49,9 +51,33 @@ model User {
   sessionFeedback     SessionFeedback[]    @relation("StudentFeedback")
   testimonials        Testimonial[]
   lessonVersions      LessonVersion[]      @relation("LessonVersionAuthor")
+  refreshSessions     RefreshSession[]
+  studyNotes          StudyNote[]
+  submissions         Submission[]
+  courseQuestions     CourseQuestion[]
+  courseAnswers       CourseAnswer[]
+  creditTransactions  CreditTransaction[]
+  safeguardingReports SafeguardingIncident[] @relation("SafeguardingReporter")
 
   @@index([role])
   @@index([audienceType])
+}
+
+model RefreshSession {
+  id           String    @id @default(cuid())
+  userId       String
+  familyId     String
+  tokenHash    String    @unique
+  userAgent    String    @default("")
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
 }
 
 model GuardianConsent {
@@ -61,13 +87,33 @@ model GuardianConsent {
   guardianEmail      String
   relationship       String    @default("PARENT") // PARENT | LEGAL_GUARDIAN
   consentGiven       Boolean   @default(false)
+  doubleOptInStatus  String    @default("PENDING") // PENDING | CONFIRMED | REVOKED
+  confirmationToken  String?   @unique
   recordingAllowed   Boolean   @default(false)
   showcaseAllowed    Boolean   @default(false)
   consentedAt        DateTime?
+  confirmedAt        DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SafeguardingIncident {
+  id           String   @id @default(cuid())
+  reporterId   String?
+  reporterRole String   @default("STUDENT")
+  category     String   // COMMUNICATION | CONTENT | CONDUCT | TECHNICAL | OTHER
+  severity     String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  summary      String
+  status       String   @default("OPEN") // OPEN | REVIEWING | ESCALATED | RESOLVED
+  adminNotes   String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  reporter User? @relation("SafeguardingReporter", fields: [reporterId], references: [id])
+
+  @@index([status])
 }
 
 // ============================================================
@@ -236,6 +282,8 @@ model Course {
   testimonials  Testimonial[]
   orderItems    OrderItem[]
   waitlist      WaitlistEntry[]
+  assignments   Assignment[]
+  questions     CourseQuestion[]
 
   @@index([divisionId])
   @@index([subjectId])
@@ -281,6 +329,7 @@ model Lesson {
   module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress LessonProgress[]
   versions LessonVersion[]
+  notes    StudyNote[]
 
   @@unique([moduleId, slug])
   @@index([moduleId, sortOrder])
@@ -713,4 +762,144 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entityType])
+}
+
+// ============================================================
+// EXTENDED FEATURES: NOTES, ASSIGNMENTS, Q&A, CREDITS, B2B, WEBHOOKS
+// ============================================================
+
+model StudyNote {
+  id         String   @id @default(cuid())
+  userId     String
+  lessonId   String
+  content    String
+  isBookmark Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lessonId])
+}
+
+model Assignment {
+  id           String   @id @default(cuid())
+  courseId     String
+  title        String
+  instructions String
+  rubricJson   String   @default("[]") // JSON [{criterion, maxPoints}]
+  maxPoints    Int      @default(100)
+  dueLabel     String   @default("Self-paced")
+  createdAt    DateTime @default(now())
+
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@index([courseId])
+}
+
+model Submission {
+  id             String    @id @default(cuid())
+  assignmentId   String
+  userId         String
+  contentText    String
+  repoOrFileUrl  String?
+  score          Int?
+  rubricScores   String    @default("{}")
+  tutorFeedback  String    @default("")
+  status         String    @default("SUBMITTED") // SUBMITTED | GRADED | RESUBMIT_REQUESTED
+  submittedAt    DateTime  @default(now())
+  gradedAt       DateTime?
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, userId])
+}
+
+model CourseQuestion {
+  id         String   @id @default(cuid())
+  courseId   String
+  userId     String
+  title      String
+  body       String
+  status     String   @default("PUBLISHED") // PUBLISHED | PENDING | HIDDEN
+  createdAt  DateTime @default(now())
+
+  course  Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers CourseAnswer[]
+
+  @@index([courseId])
+}
+
+model CourseAnswer {
+  id         String   @id @default(cuid())
+  questionId String
+  userId     String
+  body       String
+  isVerified Boolean  @default(false) // Tutor-verified answer badge
+  createdAt  DateTime @default(now())
+
+  question CourseQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TuitionCreditPack {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  credits     Int
+  priceGbp    Int
+  priceUsd    Int
+  priceAud    Int
+  savingsNote String   @default("")
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+}
+
+model CreditTransaction {
+  id          String   @id @default(cuid())
+  userId      String
+  delta       Int      // +5 purchase, -1 booking redeemed
+  reason      String
+  referenceId String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String   @default("STRIPE")
+  eventId     String   @unique // Idempotency key
+  eventType   String
+  payloadJson String   @default("{}")
+  status      String   @default("PROCESSED")
+  processedAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("RESOURCES")
+  createdAt DateTime @default(now())
+}
+
+model B2BOrganisation {
+  id           String   @id @default(cuid())
+  orgName      String
+  orgType      String   @default("CORPORATE") // SCHOOL | UNIVERSITY | CORPORATE
+  contactName  String
+  contactEmail String
+  seatCount    Int      @default(10)
+  country      String   @default("GB")
+  focusArea    String   @default("AI Engineering")
+  notes        String   @default("")
+  status       String   @default("NEW") // NEW | CONTACTED | PROPOSAL | ACTIVE
+  createdAt    DateTime @default(now())
 }

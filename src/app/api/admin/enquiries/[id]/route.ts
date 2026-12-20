@@ -4,7 +4,19 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 
 const schema = z.object({
-  stage: z.enum(["NEW", "CONTACTED", "QUALIFIED", "CONSULTATION", "CONVERTED", "LOST"]).optional(),
+  stage: z
+    .enum([
+      "NEW",
+      "CONTACTED",
+      "DISCOVERY_BOOKED",
+      "PROPOSAL",
+      "ENROLLED",
+      "QUALIFIED",
+      "CONSULTATION",
+      "CONVERTED",
+      "LOST",
+    ])
+    .optional(),
   internalNotes: z.string().max(2000).optional(),
 });
 

@@ -1566,6 +1566,39 @@ Respecting those boundaries keeps curiosity rigorous instead of sensational.`,
     });
   }
 
+  // Seed Tuition Credit Packs (5-pack / 10-pack)
+  const creditPacks = [
+    {
+      slug: "tuition-5-pack",
+      title: "5-Session Tuition Credit Pack",
+      description: "Five flexible 60-minute 1-on-1 mentoring credits valid across Maths, Sciences, Python or AI.",
+      credits: 5,
+      priceGbp: 21000,
+      priceUsd: 27900,
+      priceAud: 41900,
+      savingsNote: "Indicative bundle savings vs single sessions",
+      sortOrder: 1,
+    },
+    {
+      slug: "tuition-10-pack",
+      title: "10-Session Term Mastery Pack",
+      description: "Ten flexible 60-minute mentoring credits ideal for structured term or exam preparation.",
+      credits: 10,
+      priceGbp: 39500,
+      priceUsd: 52500,
+      priceAud: 79000,
+      savingsNote: "Best per-session draft rate",
+      sortOrder: 2,
+    },
+  ];
+  for (const pack of creditPacks) {
+    await prisma.tuitionCreditPack.upsert({
+      where: { slug: pack.slug },
+      update: {},
+      create: pack,
+    });
+  }
+
   // Seed one active demo enrolment for student@ so Student LMS can be reviewed immediately
   const aiCourseId = courseMap["ai-engineer-programme"];
   if (aiCourseId) {
@@ -1579,6 +1612,45 @@ Respecting those boundaries keeps curiosity rigorous instead of sensational.`,
         progressPct: 0,
       },
     });
+
+    const assignCount = await prisma.assignment.count({ where: { courseId: aiCourseId } });
+    if (assignCount === 0) {
+      await prisma.assignment.create({
+        data: {
+          courseId: aiCourseId,
+          title: "Architecture Brief: Grounded RAG Assistant",
+          instructions:
+            "Write a concise 1-page architecture brief (or link a repo) detailing ingestion, chunking strategy, retrieval evaluation metric, and prompt-injection safeguards for your chosen domain.",
+          rubricJson: j([
+            { criterion: "Problem framing & grounding", maxPoints: 25 },
+            { criterion: "Retrieval & chunking design", maxPoints: 30 },
+            { criterion: "Evaluation plan", maxPoints: 25 },
+            { criterion: "Security & cost guardrails", maxPoints: 20 },
+          ]),
+          maxPoints: 100,
+          dueLabel: "Capstone Module 3",
+        },
+      });
+    }
+
+    const qCount = await prisma.courseQuestion.count({ where: { courseId: aiCourseId } });
+    if (qCount === 0) {
+      await prisma.courseQuestion.create({
+        data: {
+          courseId: aiCourseId,
+          userId: studentUser.id,
+          title: "Should I start with fine-tuning or RAG for private PDFs?",
+          body: "I have about 200 internal policy documents that change quarterly. Which approach is recommended first?",
+          answers: {
+            create: {
+              userId: vijayUser.id,
+              body: "Start with RAG! Policy docs change frequently and require exact citations. Fine-tuning is better for teaching style or narrow formatting, not storing mutable facts.",
+              isVerified: true,
+            },
+          },
+        },
+      });
+    }
   }
 
   // Seed an initial audit log entry

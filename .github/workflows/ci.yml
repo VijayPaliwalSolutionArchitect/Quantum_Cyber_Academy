@@ -1,0 +1,29 @@
+name: Quantum Cyber Academy CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:../data/SQLite.db"
+      JWT_SECRET: "ci_dummy_secret_not_for_production_1234567890"
+      APP_URL: "http://localhost:3000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma db push
+      - run: npm run db:seed
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx tsx --test tests/core.test.ts
+      - run: npx next build

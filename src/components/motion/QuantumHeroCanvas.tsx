@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
 interface NodeChip {
@@ -44,21 +44,30 @@ const CHIPS: NodeChip[] = [
 
 export function QuantumHeroCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const isReduced = Boolean(mq?.matches);
+    setReducedMotion(isReduced);
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    const isLowPower = window.innerWidth < 640;
+    const particleCount = isReduced ? 16 : isLowPower ? 22 : 42;
 
     let rafId = 0;
     let width = 0;
     let height = 0;
     let pointerX = 0.5;
     let pointerY = 0.5;
+    let tabHidden = document.hidden;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isLowPower ? 1.5 : 2);
       const rect = canvas.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
@@ -70,16 +79,24 @@ export function QuantumHeroCanvas() {
     resize();
     window.addEventListener("resize", resize);
 
+    const onVisibility = () => {
+      tabHidden = document.hidden;
+      if (!tabHidden && !isReduced) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const onMove = (e: MouseEvent) => {
+      if (isReduced) return;
       const rect = canvas.getBoundingClientRect();
       pointerX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       pointerY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     };
     canvas.addEventListener("mousemove", onMove);
 
-    // Lightweight orbiting quantum particles
-    const particles = Array.from({ length: 42 }, (_, i) => ({
-      angle: (i / 42) * Math.PI * 2,
+    const particles = Array.from({ length: particleCount }, (_, i) => ({
+      angle: (i / particleCount) * Math.PI * 2,
       radiusX: 70 + (i % 5) * 34,
       radiusY: 28 + (i % 5) * 18,
       tilt: ((i % 3) - 1) * 0.58 + 0.25,
@@ -89,11 +106,11 @@ export function QuantumHeroCanvas() {
     }));
 
     const render = (t: number) => {
+      if (tabHidden) return;
       ctx.clearRect(0, 0, width, height);
       const cx = width * 0.5 + (pointerX - 0.5) * 18;
       const cy = height * 0.5 + (pointerY - 0.5) * 14;
 
-      // Ambient core glow
       const coreGlow = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(width, height) * 0.44);
       coreGlow.addColorStop(0, "rgba(100, 230, 255, 0.38)");
       coreGlow.addColorStop(0.28, "rgba(0, 127, 255, 0.22)");
@@ -102,11 +119,10 @@ export function QuantumHeroCanvas() {
       ctx.fillStyle = coreGlow;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle tilted orbital rings
       const rings = [
         { rx: Math.min(width * 0.37, 195), ry: Math.min(height * 0.14, 72), rot: -0.46, color: "rgba(50,214,255,0.28)" },
         { rx: Math.min(width * 0.40, 210), ry: Math.min(height * 0.16, 82), rot: 0.94, color: "rgba(139,124,255,0.26)" },
-        { rx: Math.min(width * 0.31, 162), ry: Math.min(height * 0.28, 128), rot: 0.18 + t * 0.00008, color: "rgba(0,127,255,0.22)" },
+        { rx: Math.min(width * 0.31, 162), ry: Math.min(height * 0.28, 128), rot: 0.18 + (isReduced ? 0 : t * 0.00008), color: "rgba(0,127,255,0.22)" },
       ];
       rings.forEach((r) => {
         ctx.save();
@@ -120,10 +136,9 @@ export function QuantumHeroCanvas() {
         ctx.restore();
       });
 
-      // Compute particle screen coords & draw soft constellation links
       const scale = Math.min(width, height) / 430;
       const pts = particles.map((p) => {
-        const a = p.angle + t * p.speed * 0.22;
+        const a = p.angle + (isReduced ? 0 : t * p.speed * 0.22);
         const x0 = Math.cos(a) * p.radiusX * scale;
         const y0 = Math.sin(a) * p.radiusY * scale;
         const cosT = Math.cos(p.tilt);
@@ -136,18 +151,20 @@ export function QuantumHeroCanvas() {
         };
       });
 
-      ctx.lineWidth = 0.6;
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const dx = pts[i].x - pts[j].x;
-          const dy = pts[i].y - pts[j].y;
-          const d = Math.hypot(dx, dy);
-          if (d < 58) {
-            ctx.strokeStyle = `rgba(102, 223, 255, ${(1 - d / 58) * 0.22})`;
-            ctx.beginPath();
-            ctx.moveTo(pts[i].x, pts[i].y);
-            ctx.lineTo(pts[j].x, pts[j].y);
-            ctx.stroke();
+      if (!isLowPower) {
+        ctx.lineWidth = 0.6;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const dx = pts[i].x - pts[j].x;
+            const dy = pts[i].y - pts[j].y;
+            const d = Math.hypot(dx, dy);
+            if (d < 58) {
+              ctx.strokeStyle = `rgba(102, 223, 255, ${(1 - d / 58) * 0.22})`;
+              ctx.beginPath();
+              ctx.moveTo(pts[i].x, pts[i].y);
+              ctx.lineTo(pts[j].x, pts[j].y);
+              ctx.stroke();
+            }
           }
         }
       }
@@ -161,7 +178,9 @@ export function QuantumHeroCanvas() {
         ctx.globalAlpha = 1;
       });
 
-      rafId = requestAnimationFrame(render);
+      if (!isReduced) {
+        rafId = requestAnimationFrame(render);
+      }
     };
 
     rafId = requestAnimationFrame(render);
@@ -169,6 +188,7 @@ export function QuantumHeroCanvas() {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("mousemove", onMove);
     };
   }, []);
@@ -177,19 +197,15 @@ export function QuantumHeroCanvas() {
     <motion.div
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       className="relative h-[380px] w-full overflow-hidden rounded-[30px] border border-line-strong/70 bg-[radial-gradient(circle_at_50%_45%,rgba(23,82,123,0.42),rgba(13,25,44,0.92)_62%,#07111f_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.6)] sm:h-[460px]"
     >
-      {/* Subtle coordinate grid */}
       <div className="qca-grid-bg pointer-events-none absolute inset-0 opacity-70" />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
 
-      {/* Live interactive particle orbital canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-
-      {/* Glowing central quantum sphere */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
         <motion.div
-          animate={{ scale: [1, 1.06, 1] }}
+          animate={reducedMotion ? {} : { scale: [1, 1.06, 1] }}
           transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
           className="relative h-32 w-32 rounded-full bg-[radial-gradient(circle_at_35%_30%,#e2fcff_0%,#2fd0ff_22%,#1f58b8_55%,#0e1934_82%)] shadow-[0_0_80px_rgba(50,214,255,0.52),inset_0_0_24px_rgba(255,255,255,0.35)] sm:h-40 sm:w-40"
         >
@@ -200,15 +216,15 @@ export function QuantumHeroCanvas() {
         </motion.div>
       </div>
 
-      {/* Floating discipline chips */}
       {CHIPS.map((chip, idx) => (
         <motion.div
           key={chip.label}
           initial={{ opacity: 0, y: 14 }}
-          animate={{
-            opacity: 1,
-            y: [0, idx % 2 === 0 ? -6 : 6, 0],
-          }}
+          animate={
+            reducedMotion
+              ? { opacity: 1, y: 0 }
+              : { opacity: 1, y: [0, idx % 2 === 0 ? -6 : 6, 0] }
+          }
           transition={{
             opacity: { duration: 0.5, delay: chip.delay },
             y: { duration: 4.5 + idx * 0.6, repeat: Infinity, ease: "easeInOut", delay: chip.delay },

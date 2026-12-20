@@ -351,9 +351,12 @@ export function BookingFlowClient({
               </div>
 
               <div>
-                <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-ink-secondary">
+                <p className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-secondary">
                   <Globe2 className="h-3.5 w-3.5 text-quantum-cyan" />
-                  Available slots shown in <span className="text-quantum-cyan">{timezone}</span>
+                  Dual-timezone slots: <span className="text-quantum-cyan">{timezone}</span> vs Mentor Time
+                  <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                    DST-aware (auto-adjusted for BST/GMT, EDT/EST, AEDT/AEST)
+                  </span>
                 </p>
 
                 {loadingSlots ? (

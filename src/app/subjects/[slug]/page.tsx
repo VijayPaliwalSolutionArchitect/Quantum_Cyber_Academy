@@ -9,6 +9,7 @@ import { PriceDisplay } from "@/components/ui/PriceDisplay";
 import { Reveal, SectionHeading, SpotlightCard } from "@/components/motion/MotionPrimitives";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE } from "@/lib/constants";
+import { getDivisionMotif } from "@/lib/divisions";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,7 @@ export default async function DivisionDetailPage({
   if (!division) notFound();
 
   const Icon = ICONS[division.icon] ?? Cpu;
+  const motif = getDivisionMotif(division.slug);
   const tuition = division.subjects.flatMap((s) => s.tuitionOfferings);
 
   return (
@@ -67,9 +69,10 @@ export default async function DivisionDetailPage({
         <div
           className="relative overflow-hidden rounded-[30px] border border-line-strong/80 bg-gradient-to-br from-[#0e223b] via-[#0d192e] to-[#131736] p-8 sm:p-12"
         >
+          <div className={`pointer-events-none absolute inset-0 opacity-60 ${motif.bgMotifClass}`} />
           <div
             className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full blur-[95px]"
-            style={{ backgroundColor: `${division.accentColor}28` }}
+            style={{ backgroundColor: `${motif.accent}28` }}
           />
           <div className="relative z-10 max-w-3xl">
             <div className="mb-5 flex items-center gap-3">

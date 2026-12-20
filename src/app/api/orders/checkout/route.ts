@@ -8,7 +8,7 @@ import type { CurrencyCode } from "@/lib/constants";
 
 const schema = z.object({
   courseId: z.string().min(1),
-  currency: z.enum(["GBP", "USD", "AUD"]).default("GBP"),
+  currency: z.enum(["GBP", "USD", "AUD", "INR"]).default("GBP"),
 });
 
 export async function POST(req: NextRequest) {

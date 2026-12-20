@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X, Scale } from "lucide-react";
 import { CourseCard, type CourseCardData } from "@/components/courses/CourseCard";
 import { AUDIENCE_LABELS, CURRICULUM_LABELS, LEVEL_LABELS } from "@/lib/constants";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
@@ -40,6 +40,15 @@ export function CourseCatalogClient({
   const [status, setStatus] = useState("ALL");
   const [curriculum, setCurriculum] = useState("ALL");
   const [sort, setSort] = useState("RECOMMENDED");
+  const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const toggleCompare = (slug: string) => {
+    setCompareSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : prev.length < 3 ? [...prev, slug] : prev
+    );
+  };
+  const comparedCourses = courses.filter((c) => compareSlugs.includes(c.slug));
 
   const subjects = useMemo(() => {
     const map = new Map<string, string>();
@@ -254,21 +263,112 @@ export function CourseCatalogClient({
       ) : (
         <motion.div layout className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
-            {filtered.map((c) => (
-              <motion.div
-                layout
-                key={c.slug}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.25, ease: QCA_EASE }}
-              >
-                <CourseCard course={c} />
-              </motion.div>
-            ))}
+            {filtered.map((c) => {
+              const isCompared = compareSlugs.includes(c.slug);
+              return (
+                <motion.div
+                  layout
+                  key={c.slug}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.25, ease: QCA_EASE }}
+                  className="relative"
+                >
+                  <CourseCard course={c} />
+                  <button
+                    type="button"
+                    onClick={() => toggleCompare(c.slug)}
+                    className={`absolute right-4 top-12 z-20 rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
+                      isCompared
+                        ? "border-quantum-cyan bg-quantum-cyan text-[#04121B]"
+                        : "border-line bg-navy-900/90 text-ink-muted hover:border-quantum-cyan/50 hover:text-quantum-cyan"
+                    }`}
+                  >
+                    {isCompared ? "✓ Comparing" : "+ Compare"}
+                  </button>
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
         </motion.div>
       )}
+
+      {/* Floating Compare Tray */}
+      <AnimatePresence>
+        {compareSlugs.length > 0 && (
+          <motion.div
+            initial={{ y: 80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 80, opacity: 0 }}
+            className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-quantum-cyan/45 bg-[#0b182c]/95 px-5 py-3 shadow-panel backdrop-blur-xl"
+          >
+            <Scale className="h-4 w-4 text-quantum-cyan" />
+            <span className="text-xs font-semibold text-ink">
+              {compareSlugs.length}/3 selected to compare
+            </span>
+            <button
+              onClick={() => setCompareOpen(true)}
+              className="rounded-lg bg-quantum-cyan px-3 py-1.5 text-xs font-bold text-[#04121B]"
+            >
+              Compare Side-by-Side
+            </button>
+            <button onClick={() => setCompareSlugs([])} className="text-xs text-ink-muted hover:text-ink">
+              Clear
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Compare Modal */}
+      <AnimatePresence>
+        {compareOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            onClick={() => setCompareOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[85vh] w-full max-w-4xl overflow-auto rounded-3xl border border-line-strong bg-[#0a1628] p-6 shadow-panel"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="font-display text-xl font-extrabold text-ink">Programme Comparison</h2>
+                <button onClick={() => setCompareOpen(false)} className="rounded-lg border border-line p-1.5 text-ink-muted hover:text-ink">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-line">
+                      <th className="py-3 pr-4 text-ink-muted">Attribute</th>
+                      {comparedCourses.map((c) => (
+                        <th key={c.slug} className="min-w-[180px] py-3 px-3 font-display text-sm font-bold text-ink">
+                          {c.title}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line/60">
+                    <tr><td className="py-2.5 text-ink-muted">Code</td>{comparedCourses.map((c) => <td key={c.slug} className="px-3 font-mono text-quantum-cyan">{c.code}</td>)}</tr>
+                    <tr><td className="py-2.5 text-ink-muted">Division</td>{comparedCourses.map((c) => <td key={c.slug} className="px-3">{c.divisionName}</td>)}</tr>
+                    <tr><td className="py-2.5 text-ink-muted">Level</td>{comparedCourses.map((c) => <td key={c.slug} className="px-3">{LEVEL_LABELS[c.level] ?? c.level}</td>)}</tr>
+                    <tr><td className="py-2.5 text-ink-muted">Duration</td>{comparedCourses.map((c) => <td key={c.slug} className="px-3">{c.durationLabel} (~{c.estimatedHours}h)</td>)}</tr>
+                    <tr><td className="py-2.5 text-ink-muted">Mentor</td>{comparedCourses.map((c) => <td key={c.slug} className="px-3">{c.mentorName ?? "Assigned"}</td>)}</tr>
+                    <tr><td className="py-2.5 text-ink-muted">Status</td>{comparedCourses.map((c) => <td key={c.slug} className="px-3">{c.status}</td>)}</tr>
+                  </tbody>
+                </table>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

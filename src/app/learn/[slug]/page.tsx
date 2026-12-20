@@ -30,6 +30,12 @@ export default async function LearnCoursePage({
         },
       },
       resources: { orderBy: { sortOrder: "asc" } },
+      assignments: {
+        include: {
+          submissions: { where: { userId: user.id } },
+        },
+        orderBy: { createdAt: "asc" },
+      },
     },
   });
 
@@ -99,6 +105,17 @@ export default async function LearnCoursePage({
           })),
         }))}
         resources={course.resources}
+        assignments={course.assignments.map((a) => ({
+          id: a.id,
+          title: a.title,
+          instructions: a.instructions,
+          dueLabel: a.dueLabel,
+          maxPoints: a.maxPoints,
+          submitted: a.submissions.length > 0,
+          status: a.submissions[0]?.status,
+          score: a.submissions[0]?.score ?? null,
+          tutorFeedback: a.submissions[0]?.tutorFeedback,
+        }))}
       />
     </main>
   );

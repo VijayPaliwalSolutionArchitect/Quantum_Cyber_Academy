@@ -4,7 +4,7 @@ import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
-import { MarkdownRenderer } from "@/components/content/MarkdownRenderer";
+import { ArticleReaderShell } from "@/components/content/ArticleReaderShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE } from "@/lib/constants";
 
@@ -74,7 +74,7 @@ export default async function ArticleDetailPage({
       </div>
 
       <article className="mt-8">
-        <MarkdownRenderer content={article.contentMd} />
+        <ArticleReaderShell content={article.contentMd} />
       </article>
 
       <div className="qca-feature mt-14 flex flex-wrap items-center justify-between gap-4">

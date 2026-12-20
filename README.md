@@ -51,6 +51,7 @@ All seeded accounts share the local development password **`Quantum@2026!`** (ro
 | `npm run build` | Generate Prisma client and build for production |
 | `npm run typecheck` | Run TypeScript type check |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run unit tests (Readiness, TOTP MFA, rate limiter, Socratic AI, `.ics`, multi-currency) |
 | `npm run db:setup` | Generate Prisma client, push schema to `SQLite.db`, and seed |
 | `npm run db:seed` | Re-run idempotent seed script |
 | `npm run db:reset` | Wipe local `SQLite.db`, recreate schema, and re-seed |
@@ -63,9 +64,11 @@ All seeded accounts share the local development password **`Quantum@2026!`** (ro
 - [x] **Step 4**: Auth & RBAC (with minor guardian consent), payment adapter, timezone-aware live tuition booking
 - [x] **Step 5**: Student learning portal (LMS, quizzes, progress, certificates) & tutor workspace
 - [x] **Step 6**: Admin CMS (weighted Launch Readiness Score), Enquiry CRM, security/QA pass, final ship
+- [x] **Step 7 (Enhancements Spec)**: Reader/High-Contrast mode, reduced-motion canvas, division signature motifs, `Cmd+K` instant search, course compare drawer, `/labs` (Grapher/SQL/JS/Python WASM), distraction-free LMS + Notes/Bookmarks + Socratic AI companion + Assignments + Q&A, QR certificates, GDPR JSON export, dual-timezone DST cues, Parent/Guardian portal + double opt-in confirm, B2B licensing, Tuition Credit Packs, Split-Pane versioned Lesson Studio, CRM Kanban, Safeguarding Case Log, Stripe webhook idempotency, TOTP MFA helper, GitHub Actions CI & unit tests
 
 ## Documentation
 
 - [`docs/PRD_SUMMARY.md`](./docs/PRD_SUMMARY.md) — Approved product direction, divisions, integrity & safeguarding rules
+- [`docs/UI_UX_AND_FEATURE_ENHANCEMENTS_2026-12-20.md`](./docs/UI_UX_AND_FEATURE_ENHANCEMENTS_2026-12-20.md) — Full UI/UX & extended feature roadmap spec
 - [`docs/DATABASE_MIGRATION.md`](./docs/DATABASE_MIGRATION.md) — Switching local `SQLite.db` to production PostgreSQL
 - [`docs/LAUNCH_CHECKLIST.md`](./docs/LAUNCH_CHECKLIST.md) — Pre-production keys, video CDN, safeguarding & legal checklist

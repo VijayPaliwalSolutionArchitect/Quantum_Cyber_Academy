@@ -7,6 +7,7 @@ import { PreferencesProvider } from "@/components/providers/PreferencesProvider"
 import { ScrollProgressBar } from "@/components/motion/MotionPrimitives";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { CommandPalette } from "@/components/search/CommandPalette";
 
 export const metadata: Metadata = {
   title: {
@@ -52,6 +53,7 @@ export default async function RootLayout({
             announcement={announcement}
             user={session ? { fullName: session.fullName, role: session.role } : null}
           />
+          <CommandPalette />
           <div className="flex-1">{children}</div>
           <SiteFooter />
         </PreferencesProvider>

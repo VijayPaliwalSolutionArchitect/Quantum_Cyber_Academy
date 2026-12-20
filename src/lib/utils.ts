@@ -31,6 +31,7 @@ export function getPriceForCurrency(
 ): number {
   if (currency === "USD") return item.priceUsd;
   if (currency === "AUD") return item.priceAud;
+  if (currency === "INR") return Math.round(item.priceGbp * 106 / 100) * 100; // Indicative draft conversion
   return item.priceGbp;
 }
 

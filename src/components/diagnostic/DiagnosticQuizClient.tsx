@@ -216,14 +216,37 @@ export function DiagnosticQuizClient() {
                     ? "Strong conceptual grasp across every checked topic! You're ready for project-driven or advanced work."
                     : `Recommended topics to strengthen first: ${Array.from(new Set(weakAreas)).join(", ")}.`}
                 </p>
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+                  <div className="rounded-xl border border-line/70 bg-navy-900/60 p-3 text-xs">
+                    <p className="text-ink-faint">Recommended Track</p>
+                    <p className="mt-0.5 font-bold text-ink">
+                      {scorePct >= 75 ? "Accelerated Build" : "Concept-First Foundations"}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-line/70 bg-navy-900/60 p-3 text-xs">
+                    <p className="text-ink-faint">Est. Weekly Pace</p>
+                    <p className="mt-0.5 font-bold text-quantum-cyan">
+                      {scorePct >= 75 ? "4–6 hrs / week" : "3–4 hrs / week"}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-line/70 bg-navy-900/60 p-3 text-xs">
+                    <p className="text-ink-faint">Next Step</p>
+                    <p className="mt-0.5 font-bold text-quantum-green">
+                      {scorePct >= 75 ? "Project & Capstone" : "Core Modules + 1:1"}
+                    </p>
+                  </div>
+                </div>
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   {track.recommendedSlugs.slice(0, 2).map((slug) => (
                     <Link key={slug} href={`/courses/${slug}`} className={buttonClasses("primary", "sm")}>
                       Explore Recommended Course →
                     </Link>
                   ))}
-                  <Link href="/live-tuition" className={buttonClasses("secondary", "sm")}>
-                    Book Mentor Review
+                  <Link href="/contact" className={buttonClasses("secondary", "sm")}>
+                    Book Free Discovery Call
+                  </Link>
+                  <Link href="/labs" className={buttonClasses("ghost", "sm", "text-quantum-cyan")}>
+                    Try Interactive Lab →
                   </Link>
                 </div>
               </div>

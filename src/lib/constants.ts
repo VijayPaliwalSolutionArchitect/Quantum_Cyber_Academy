@@ -1,4 +1,4 @@
-export type CurrencyCode = "GBP" | "USD" | "AUD";
+export type CurrencyCode = "GBP" | "USD" | "AUD" | "INR";
 export type UserRole = "STUDENT" | "TUTOR" | "ADMIN";
 export type AudienceType = "SCHOOL" | "UNIVERSITY" | "PROFESSIONAL";
 export type AgeGroup = "AGE_10_13" | "AGE_14_17" | "ADULT_18_PLUS";
@@ -6,6 +6,9 @@ export type CourseStatus = "DRAFT" | "UPCOMING" | "PUBLISHED" | "ARCHIVED";
 export type EnquiryStage =
   | "NEW"
   | "CONTACTED"
+  | "DISCOVERY_BOOKED"
+  | "PROPOSAL"
+  | "ENROLLED"
   | "QUALIFIED"
   | "CONSULTATION"
   | "CONVERTED"
@@ -28,6 +31,7 @@ export const CURRENCIES: Record<
   GBP: { symbol: "£", label: "GBP (£)", locale: "en-GB" },
   USD: { symbol: "$", label: "USD ($)", locale: "en-US" },
   AUD: { symbol: "A$", label: "AUD (A$)", locale: "en-AU" },
+  INR: { symbol: "₹", label: "INR (₹)", locale: "en-IN" },
 };
 
 export const COMMON_TIMEZONES = [
@@ -84,8 +88,8 @@ export const FORMAT_LABELS: Record<string, string> = {
 export const ENQUIRY_STAGES: EnquiryStage[] = [
   "NEW",
   "CONTACTED",
-  "QUALIFIED",
-  "CONSULTATION",
-  "CONVERTED",
+  "DISCOVERY_BOOKED",
+  "PROPOSAL",
+  "ENROLLED",
   "LOST",
 ];

@@ -490,6 +490,19 @@ export function StudentDashboardClient({
             <Button type="submit" variant="primary" disabled={saving}>
               {saving ? "Saving..." : "Save Settings"}
             </Button>
+
+            <div className="border-t border-line/70 pt-4">
+              <p className="text-xs font-bold text-ink">Privacy &amp; Data Rights (UK GDPR / Privacy Act)</p>
+              <p className="mt-1 text-[11px] text-ink-muted">
+                Download a complete JSON copy of your profile, enrolments, study notes, bookings and orders.
+              </p>
+              <a
+                href="/api/account/export"
+                className={buttonClasses("secondary", "sm", "mt-3")}
+              >
+                Export My Data (JSON)
+              </a>
+            </div>
           </form>
         )}
       </div>

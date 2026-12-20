@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ArrowUpRight, Globe, Sparkles, LogOut, User as UserIcon } from "lucide-react";
+import { Menu, X, ArrowUpRight, Globe, Sparkles, LogOut, User as UserIcon, Search } from "lucide-react";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { type CurrencyCode } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -13,10 +13,10 @@ import { buttonClasses } from "@/components/ui/button";
 const NAV_LINKS = [
   { href: "/subjects", label: "Explore" },
   { href: "/courses", label: "Courses" },
+  { href: "/labs", label: "Labs" },
   { href: "/live-tuition", label: "Live Tuition" },
   { href: "/mentors", label: "Mentors" },
   { href: "/resources", label: "Resources" },
-  { href: "/diagnostic", label: "Diagnostic" },
 ];
 
 export interface HeaderUser {
@@ -33,7 +33,7 @@ export function SiteHeader({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { currency, setCurrency } = usePreferences();
+  const { currency, setCurrency, timezone } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bannerOpen, setBannerOpen] = useState(true);
 
@@ -126,8 +126,23 @@ export function SiteHeader({
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden items-center gap-1 rounded-xl border border-line bg-navy-850/90 px-2 py-1 sm:flex">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("qca:open-search"))}
+              title="Instant search (Ctrl+K)"
+              aria-label="Open global search"
+              className="hidden items-center gap-1.5 rounded-xl border border-line bg-navy-850/90 px-2.5 py-1.5 text-xs text-ink-muted transition hover:border-quantum-cyan/40 hover:text-ink md:flex"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="rounded bg-navy-900 px-1 font-mono text-[10px] text-ink-faint">⌘K</kbd>
+            </button>
+
+            <div
+              className="hidden items-center gap-1 rounded-xl border border-line bg-navy-850/90 px-2 py-1 sm:flex"
+              title={`Prices shown in ${currency} · Sessions in ${timezone}`}
+            >
               <Globe className="h-3.5 w-3.5 text-ink-muted" />
               <select
                 aria-label="Select currency"
@@ -138,6 +153,7 @@ export function SiteHeader({
                 <option value="GBP" className="bg-navy-900">GBP £</option>
                 <option value="USD" className="bg-navy-900">USD $</option>
                 <option value="AUD" className="bg-navy-900">AUD A$</option>
+                <option value="INR" className="bg-navy-900">INR ₹</option>
               </select>
             </div>
 

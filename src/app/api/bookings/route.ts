@@ -11,7 +11,7 @@ const schema = z.object({
   mentorId: z.string().min(1),
   startUtc: z.string().datetime(),
   studentTimezone: z.string().min(1),
-  currency: z.enum(["GBP", "USD", "AUD"]).default("GBP"),
+  currency: z.enum(["GBP", "USD", "AUD", "INR"]).default("GBP"),
   sessionType: z.enum(["ONE_TO_ONE", "GROUP"]).default("ONE_TO_ONE"),
   learningObjective: z.string().trim().min(5, "Please share a short learning objective.").max(1000),
 });

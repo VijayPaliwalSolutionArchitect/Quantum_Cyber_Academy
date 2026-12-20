@@ -94,9 +94,29 @@ export interface AdminProps {
     details: string;
     createdAt: string;
   }>;
+  safeguardingIncidents?: Array<{
+    id: string;
+    category: string;
+    severity: string;
+    summary: string;
+    status: string;
+    reporterRole: string;
+    createdAt: string;
+  }>;
+  b2bOrgs?: Array<{
+    id: string;
+    orgName: string;
+    orgType: string;
+    contactName: string;
+    contactEmail: string;
+    seatCount: number;
+    focusArea: string;
+    status: string;
+    createdAt: string;
+  }>;
 }
 
-type AdminTab = "overview" | "courses" | "crm" | "orders" | "testimonials" | "cms" | "audit";
+type AdminTab = "overview" | "courses" | "crm" | "orders" | "testimonials" | "safeguarding" | "b2b" | "cms" | "audit";
 
 export function AdminDashboardClient({
   stats,
@@ -109,12 +129,15 @@ export function AdminDashboardClient({
   testimonials,
   cmsSettings,
   auditLogs,
+  safeguardingIncidents = [],
+  b2bOrgs = [],
 }: AdminProps) {
   const router = useRouter();
   const [tab, setTab] = useState<AdminTab>("overview");
   const [toast, setToast] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [expandedCourse, setExpandedCourse] = useState<string | null>(null);
   const [crmFilter, setCrmFilter] = useState<string>("ALL");
+  const [crmView, setCrmView] = useState<"kanban" | "list">("kanban");
   const [showCreate, setShowCreate] = useState(false);
 
   const [newCourse, setNewCourse] = useState({
@@ -221,7 +244,9 @@ export function AdminDashboardClient({
     { id: "crm", label: `Enquiry CRM (${enquiries.length})`, icon: Inbox },
     { id: "orders", label: `Orders (${orders.length})`, icon: Receipt },
     { id: "testimonials", label: "Testimonials", icon: ShieldCheck },
-    { id: "cms", label: "Banner & CMS", icon: Globe },
+    { id: "safeguarding", label: `Safeguarding (${safeguardingIncidents.length})`, icon: AlertCircle },
+    { id: "b2b", label: `B2B (${b2bOrgs.length})`, icon: Globe },
+    { id: "cms", label: "Banner & CMS", icon: Sparkles },
     { id: "audit", label: "Audit Log", icon: ClipboardList },
   ];
 
@@ -324,9 +349,14 @@ export function AdminDashboardClient({
                 Publishing enforces mandatory readiness blockers automatically.
               </p>
             </div>
-            <Button variant="primary" size="sm" onClick={() => setShowCreate((v) => !v)}>
-              <Plus className="h-4 w-4" /> New Draft Course
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/admin/editor" className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-navy-800 px-3.5 py-2 text-xs font-semibold text-quantum-cyan hover:border-quantum-cyan">
+                Split-Pane Lesson Studio ↗
+              </Link>
+              <Button variant="primary" size="sm" onClick={() => setShowCreate((v) => !v)}>
+                <Plus className="h-4 w-4" /> New Draft Course
+              </Button>
+            </div>
           </div>
 
           {showCreate && (
@@ -437,26 +467,62 @@ export function AdminDashboardClient({
         </div>
       )}
 
-      {/* ========== ENQUIRY CRM ========== */}
+      {/* ========== ENQUIRY CRM (KANBAN + LIST) ========== */}
       {tab === "crm" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {["ALL", ...ENQUIRY_STAGES].map((st) => (
-              <button
-                key={st}
-                onClick={() => setCrmFilter(st)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                  crmFilter === st
-                    ? "border-quantum-cyan bg-quantum-cyan/15 text-quantum-cyan"
-                    : "border-line bg-navy-850 text-ink-secondary"
-                }`}
-              >
-                {st}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {["ALL", ...ENQUIRY_STAGES].map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setCrmFilter(st)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                    crmFilter === st
+                      ? "border-quantum-cyan bg-quantum-cyan/15 text-quantum-cyan"
+                      : "border-line bg-navy-850 text-ink-secondary"
+                  }`}
+                >
+                  {st.replace(/_/g, " ")}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-1.5 rounded-xl border border-line bg-navy-900 p-1 text-xs">
+              <button onClick={() => setCrmView("kanban")} className={`rounded-lg px-2.5 py-1 font-semibold ${crmView === "kanban" ? "bg-quantum-cyan/20 text-quantum-cyan" : "text-ink-muted"}`}>Kanban</button>
+              <button onClick={() => setCrmView("list")} className={`rounded-lg px-2.5 py-1 font-semibold ${crmView === "list" ? "bg-quantum-cyan/20 text-quantum-cyan" : "text-ink-muted"}`}>List</button>
+            </div>
           </div>
 
-          {visibleEnquiries.length === 0 ? (
+          {crmView === "kanban" ? (
+            <div className="grid gap-3 overflow-x-auto md:grid-cols-3 lg:grid-cols-6">
+              {ENQUIRY_STAGES.map((stage) => {
+                const col = enquiries.filter((e) => e.stage === stage);
+                return (
+                  <div key={stage} className="min-w-[180px] rounded-2xl border border-line bg-navy-900/70 p-3">
+                    <div className="mb-3 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                      <span>{stage.replace(/_/g, " ")}</span>
+                      <Badge tone="neutral">{col.length}</Badge>
+                    </div>
+                    <div className="space-y-2">
+                      {col.map((e) => (
+                        <div key={e.id} className="rounded-xl border border-line/80 bg-navy-850 p-3 text-[11px]">
+                          <p className="font-bold text-ink">{e.fullName}</p>
+                          <p className="truncate text-ink-muted">{e.subjectInterest}</p>
+                          <select
+                            aria-label="Move CRM card"
+                            className="mt-2 w-full rounded bg-navy-900 px-1.5 py-1 text-[10px] text-quantum-cyan"
+                            value={e.stage}
+                            onChange={(ev) => updateEnquiry(e.id, ev.target.value)}
+                          >
+                            {ENQUIRY_STAGES.map((st) => <option key={st} value={st}>{st}</option>)}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : visibleEnquiries.length === 0 ? (
             <div className="qca-card p-8 text-center text-sm text-ink-muted">
               No enquiries in this stage yet. Submit one on <code>/contact</code> to see it flow here live!
             </div>
@@ -484,6 +550,55 @@ export function AdminDashboardClient({
                 <p className="rounded-xl border border-line/60 bg-navy-900/60 p-3 text-xs text-ink-secondary">
                   {e.message}
                 </p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* ========== SAFEGUARDING CASE LOG ========== */}
+      {tab === "safeguarding" && (
+        <div className="space-y-3">
+          {safeguardingIncidents.length === 0 ? (
+            <div className="qca-card p-8 text-center text-sm text-ink-muted">
+              Zero open safeguarding incidents. All minor-protection controls active.
+            </div>
+          ) : (
+            safeguardingIncidents.map((inc) => (
+              <div key={inc.id} className="qca-card flex flex-wrap items-start justify-between gap-3 p-5 text-xs">
+                <div>
+                  <div className="flex gap-2">
+                    <Badge tone={inc.severity === "HIGH" || inc.severity === "CRITICAL" ? "rose" : "amber"}>{inc.severity}</Badge>
+                    <Badge tone="neutral">{inc.category}</Badge>
+                    <Badge tone={inc.status === "RESOLVED" ? "green" : "cyan"}>{inc.status}</Badge>
+                  </div>
+                  <p className="mt-2 text-sm text-ink-secondary">{inc.summary}</p>
+                  <p className="mt-1 text-ink-faint">Reporter role: {inc.reporterRole} · {inc.createdAt.slice(0, 10)}</p>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* ========== B2B ORGANISATIONS ========== */}
+      {tab === "b2b" && (
+        <div className="space-y-3">
+          {b2bOrgs.length === 0 ? (
+            <div className="qca-card p-8 text-center text-sm text-ink-muted">
+              No school or corporate B2B seat requests yet. Visit <code>/b2b</code> to test the form!
+            </div>
+          ) : (
+            b2bOrgs.map((org) => (
+              <div key={org.id} className="qca-card flex flex-wrap items-center justify-between gap-3 p-5 text-xs">
+                <div>
+                  <p className="font-display text-base font-bold text-ink">{org.orgName}</p>
+                  <p className="text-ink-muted">{org.orgType} · {org.contactName} ({org.contactEmail}) · {org.focusArea}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge tone="cyan">{org.seatCount} seats</Badge>
+                  <Badge tone="amber">{org.status}</Badge>
+                </div>
               </div>
             ))
           )}

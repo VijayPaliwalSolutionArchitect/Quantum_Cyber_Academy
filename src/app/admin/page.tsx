@@ -26,6 +26,8 @@ export default async function AdminPage() {
     testimonials,
     cmsRows,
     auditLogs,
+    safeguardingIncidents,
+    b2bOrgs,
     enrolmentCount,
     bookingCount,
     diagnosticCount,
@@ -50,6 +52,8 @@ export default async function AdminPage() {
     prisma.testimonial.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.cmsSetting.findMany(),
     prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+    prisma.safeguardingIncident.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+    prisma.b2BOrganisation.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.enrolment.count(),
     prisma.booking.count(),
     prisma.diagnosticSubmission.count(),
@@ -129,6 +133,26 @@ export default async function AdminPage() {
           entityType: l.entityType,
           details: l.details,
           createdAt: l.createdAt.toISOString(),
+        }))}
+        safeguardingIncidents={safeguardingIncidents.map((i) => ({
+          id: i.id,
+          category: i.category,
+          severity: i.severity,
+          summary: i.summary,
+          status: i.status,
+          reporterRole: i.reporterRole,
+          createdAt: i.createdAt.toISOString(),
+        }))}
+        b2bOrgs={b2bOrgs.map((b) => ({
+          id: b.id,
+          orgName: b.orgName,
+          orgType: b.orgType,
+          contactName: b.contactName,
+          contactEmail: b.contactEmail,
+          seatCount: b.seatCount,
+          focusArea: b.focusArea,
+          status: b.status,
+          createdAt: b.createdAt.toISOString(),
         }))}
       />
     </main>
