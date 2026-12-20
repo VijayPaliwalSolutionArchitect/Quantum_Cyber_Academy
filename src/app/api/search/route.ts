@@ -79,6 +79,18 @@ export async function GET(req: NextRequest) {
   if (match("b2b corporate school enterprise team")) {
     results.push({ type: "B2B", title: "Schools & Corporate Licensing", subtitle: "Multi-seat training", href: "/b2b" });
   }
+  if (match("today cockpit daily review mastery")) {
+    results.push({ type: "Cockpit", title: "Today Learning Cockpit", subtitle: "Next session, review & BKT", href: "/today" });
+  }
+  if (match("practice adaptive skill graph mcq numeric")) {
+    results.push({ type: "Practice", title: "Adaptive Practice & Skill Graph", subtitle: "Multi-type BKT practice", href: "/practice" });
+  }
+  if (match("accessibility wcag accommodations sen iep 504 jcq")) {
+    results.push({ type: "Access", title: "Accommodations & Accessibility", subtitle: "Extra time, Reader+ & WCAG 2.2", href: "/accommodations" });
+  }
+  if (match("apply tutor mentor teach jobs careers")) {
+    results.push({ type: "Careers", title: "Apply as a Mentor", subtitle: "Safer-recruitment pipeline", href: "/tutor/apply" });
+  }
 
   return NextResponse.json({ results: results.slice(0, 12) });
 }

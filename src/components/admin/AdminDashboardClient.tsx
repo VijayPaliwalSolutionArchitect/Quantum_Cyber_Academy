@@ -350,6 +350,9 @@ export function AdminDashboardClient({
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Link href="/admin/v3" className="inline-flex items-center gap-1.5 rounded-xl border border-quantum-cyan/40 bg-quantum-cyan/10 px-3.5 py-2 text-xs font-semibold text-quantum-cyan hover:border-quantum-cyan">
+                v3.0 Governance ↗
+              </Link>
               <Link href="/admin/international" className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:border-amber-400">
                 International Ops ↗
               </Link>
