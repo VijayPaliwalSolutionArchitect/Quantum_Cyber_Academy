@@ -1,0 +1,180 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { getPaymentProvider } from "@/lib/payments";
+import { generateCode, getPriceForCurrency } from "@/lib/utils";
+import type { CurrencyCode } from "@/lib/constants";
+
+const schema = z.object({
+  tuitionOfferingId: z.string().min(1),
+  mentorId: z.string().min(1),
+  startUtc: z.string().datetime(),
+  studentTimezone: z.string().min(1),
+  currency: z.enum(["GBP", "USD", "AUD"]).default("GBP"),
+  sessionType: z.enum(["ONE_TO_ONE", "GROUP"]).default("ONE_TO_ONE"),
+  learningObjective: z.string().trim().min(5, "Please share a short learning objective.").max(1000),
+});
+
+export async function POST(req: NextRequest) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Please sign in to confirm your booking." }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Invalid booking details." },
+        { status: 400 }
+      );
+    }
+
+    const d = parsed.data;
+    const [offering, mentor] = await Promise.all([
+      prisma.tuitionOffering.findUnique({ where: { id: d.tuitionOfferingId } }),
+      prisma.mentorProfile.findUnique({ where: { id: d.mentorId } }),
+    ]);
+
+    if (!offering || !mentor) {
+      return NextResponse.json({ error: "Selected offering or mentor not found." }, { status: 404 });
+    }
+
+    const startAtUtc = new Date(d.startUtc);
+    const endAtUtc = new Date(startAtUtc.getTime() + offering.durationMins * 60 * 1000);
+    if (startAtUtc.getTime() <= Date.now()) {
+      return NextResponse.json({ error: "Please choose a future session slot." }, { status: 400 });
+    }
+
+    // Server-side double-booking conflict check
+    const conflict = await prisma.booking.findFirst({
+      where: {
+        mentorId: mentor.id,
+        status: { in: ["PENDING_PAYMENT", "CONFIRMED"] },
+        startAtUtc: { lt: endAtUtc },
+        endAtUtc: { gt: startAtUtc },
+      },
+    });
+    if (conflict) {
+      return NextResponse.json(
+        { error: "That time slot was just reserved. Please pick another available time." },
+        { status: 409 }
+      );
+    }
+
+    const currency = d.currency as CurrencyCode;
+    const amountMinor = getPriceForCurrency(offering, currency);
+    const orderNumber = generateCode("QCA");
+    const bookingRef = generateCode("BKG");
+
+    const charge = await getPaymentProvider().charge({
+      orderNumber,
+      amountMinor,
+      currency,
+      customerEmail: user.email,
+      description: `Live Tuition: ${offering.title} with ${mentor.displayName}`,
+    });
+
+    if (!charge.success) {
+      return NextResponse.json({ error: "Payment was declined." }, { status: 402 });
+    }
+
+    const order = await prisma.order.create({
+      data: {
+        orderNumber,
+        userId: user.id,
+        currency,
+        subtotal: amountMinor,
+        total: amountMinor,
+        status: "PAID",
+        provider: charge.provider,
+        paidAt: new Date(),
+        items: {
+          create: {
+            itemType: "TUITION",
+            title: `${offering.title} — ${mentor.displayName}`,
+            unitPrice: amountMinor,
+            quantity: 1,
+            metaJson: JSON.stringify({ bookingRef, startUtc: startAtUtc.toISOString() }),
+          },
+        },
+        transactions: {
+          create: {
+            provider: charge.provider,
+            providerRef: charge.providerRef,
+            amountMinor,
+            currency,
+            status: "SUCCEEDED",
+            rawPayloadJson: JSON.stringify(charge.rawPayload),
+          },
+        },
+      },
+    });
+
+    const booking = await prisma.booking.create({
+      data: {
+        bookingRef,
+        studentId: user.id,
+        mentorId: mentor.id,
+        tuitionOfferingId: offering.id,
+        orderId: order.id,
+        sessionType: d.sessionType,
+        subjectLabel: offering.title,
+        startAtUtc,
+        endAtUtc,
+        studentTimezone: d.studentTimezone,
+        durationMins: offering.durationMins,
+        learningObjective: d.learningObjective,
+        status: "CONFIRMED",
+        currency,
+        amountMinor,
+      },
+    });
+
+    await prisma.notification.createMany({
+      data: [
+        {
+          userId: user.id,
+          title: `Live session confirmed (${bookingRef})`,
+          body: `${offering.title} with ${mentor.displayName} is scheduled. Download the .ics invite from your dashboard.`,
+          linkUrl: "/dashboard",
+        },
+        {
+          userId: mentor.userId,
+          title: `New booking from ${user.fullName}`,
+          body: `${offering.title} (${bookingRef}). Check your Tutor workspace to add a meeting link.`,
+          linkUrl: "/tutor",
+        },
+      ],
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: user.id,
+        action: "BOOKING_CONFIRMED",
+        entityType: "BOOKING",
+        entityId: booking.id,
+        details: JSON.stringify({ bookingRef, mentor: mentor.displayName, orderNumber }),
+      },
+    });
+
+    return NextResponse.json({
+      ok: true,
+      booking: {
+        id: booking.id,
+        bookingRef: booking.bookingRef,
+        startAtUtc: booking.startAtUtc.toISOString(),
+        endAtUtc: booking.endAtUtc.toISOString(),
+        mentorName: mentor.displayName,
+        subjectLabel: booking.subjectLabel,
+      },
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+    }, { status: 201 });
+  } catch (err) {
+    console.error("Booking POST error:", err);
+    return NextResponse.json({ error: "Could not complete booking." }, { status: 500 });
+  }
+}

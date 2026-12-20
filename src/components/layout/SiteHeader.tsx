@@ -2,11 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ArrowUpRight, Globe, Sparkles } from "lucide-react";
+import { Menu, X, ArrowUpRight, Globe, Sparkles, LogOut, User as UserIcon } from "lucide-react";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
-import { SITE, type CurrencyCode } from "@/lib/constants";
+import { type CurrencyCode } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { buttonClasses } from "@/components/ui/button";
 
@@ -19,15 +19,34 @@ const NAV_LINKS = [
   { href: "/diagnostic", label: "Diagnostic" },
 ];
 
+export interface HeaderUser {
+  fullName: string;
+  role: string;
+}
+
 export function SiteHeader({
   announcement,
+  user,
 }: {
   announcement?: { enabled: boolean; text: string; link: string };
+  user?: HeaderUser | null;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { currency, setCurrency } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bannerOpen, setBannerOpen] = useState(true);
+
+  const portalHref =
+    user?.role === "ADMIN" ? "/admin" : user?.role === "TUTOR" ? "/tutor" : "/dashboard";
+  const portalLabel =
+    user?.role === "ADMIN" ? "Admin" : user?.role === "TUTOR" ? "Tutor" : "Dashboard";
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  };
 
   const showBanner = Boolean(announcement?.enabled && announcement.text && bannerOpen);
 
@@ -122,12 +141,32 @@ export function SiteHeader({
               </select>
             </div>
 
-            <Link
-              href="/contact"
-              className={buttonClasses("ghost", "sm", "hidden md:inline-flex")}
-            >
-              Enquire
-            </Link>
+            {user ? (
+              <div className="hidden items-center gap-1.5 sm:flex">
+                <Link
+                  href={portalHref}
+                  className={buttonClasses("secondary", "sm")}
+                >
+                  <UserIcon className="h-3.5 w-3.5 text-quantum-cyan" />
+                  {portalLabel}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-navy-850 text-ink-muted hover:border-quantum-rose/50 hover:text-quantum-rose"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className={buttonClasses("ghost", "sm", "hidden md:inline-flex")}
+              >
+                Sign In
+              </Link>
+            )}
 
             <Link
               href="/courses"
@@ -194,13 +233,23 @@ export function SiteHeader({
                   <option value="USD">USD $</option>
                   <option value="AUD">AUD A$</option>
                 </select>
-                <Link
-                  href="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className={buttonClasses("primary", "sm", "flex-1")}
-                >
-                  Enquire · {SITE.shortName}
-                </Link>
+                {user ? (
+                  <Link
+                    href={portalHref}
+                    onClick={() => setMobileOpen(false)}
+                    className={buttonClasses("primary", "sm", "flex-1")}
+                  >
+                    {portalLabel} ({user.fullName.split(" ")[0]})
+                  </Link>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className={buttonClasses("primary", "sm", "flex-1")}
+                  >
+                    Sign In / Register
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>

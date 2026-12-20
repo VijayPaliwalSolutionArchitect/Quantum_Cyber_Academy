@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SITE } from "@/lib/constants";
 import { getAnnouncementSettings } from "@/lib/data";
+import { getSession } from "@/lib/auth";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { ScrollProgressBar } from "@/components/motion/MotionPrimitives";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -29,7 +30,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const announcement = await getAnnouncementSettings();
+  const [announcement, session] = await Promise.all([
+    getAnnouncementSettings(),
+    getSession(),
+  ]);
 
   return (
     <html lang="en">
@@ -44,7 +48,10 @@ export default async function RootLayout({
       <body className="flex min-h-screen flex-col font-sans">
         <PreferencesProvider>
           <ScrollProgressBar />
-          <SiteHeader announcement={announcement} />
+          <SiteHeader
+            announcement={announcement}
+            user={session ? { fullName: session.fullName, role: session.role } : null}
+          />
           <div className="flex-1">{children}</div>
           <SiteFooter />
         </PreferencesProvider>

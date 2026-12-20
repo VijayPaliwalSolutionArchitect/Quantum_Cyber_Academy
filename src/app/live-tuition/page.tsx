@@ -46,13 +46,13 @@ export default async function LiveTuitionPage() {
             </p>
           </div>
           <div className="flex flex-col gap-3 lg:col-span-4">
-            <Link href="/contact" className={buttonClasses("primary", "lg", "w-full")}>
-              Enquire to Book
+            <Link href="/live-tuition/book" className={buttonClasses("primary", "lg", "w-full")}>
+              Book a Live Slot
               <ArrowRight className="h-4 w-4" />
             </Link>
             <span className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
               <Globe2 className="h-3.5 w-3.5 text-quantum-cyan" />
-              Interactive slot booking &amp; checkout in Step 4
+              Automatic UK / US / AU timezone conversion
             </span>
           </div>
         </div>
@@ -83,8 +83,8 @@ export default async function LiveTuitionPage() {
                   priceAud={t.priceAud}
                   className="font-display text-xl font-extrabold text-ink"
                 />
-                <Link href="/contact" className="text-xs font-semibold text-quantum-cyan hover:underline">
-                  Request slot →
+                <Link href={`/live-tuition/book?offering=${t.slug}`} className="text-xs font-semibold text-quantum-cyan hover:underline">
+                  Book slot →
                 </Link>
               </div>
             </SpotlightCard>

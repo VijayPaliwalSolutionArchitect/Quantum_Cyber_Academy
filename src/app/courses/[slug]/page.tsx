@@ -340,15 +340,15 @@ export default async function CourseDetailPage({
                       Switch currency (GBP/USD/AUD) in the top bar.
                     </p>
                   </div>
-                  <Link href="/contact" className={buttonClasses("primary", "lg", "mt-4 w-full")}>
-                    Enquire / Early Access
+                  <Link href={`/checkout/${course.slug}`} className={buttonClasses("primary", "lg", "mt-4 w-full")}>
+                    Enrol Now (Sandbox)
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <Link href="/live-tuition" className={buttonClasses("secondary", "md", "mt-2.5 w-full")}>
+                  <Link href="/live-tuition/book" className={buttonClasses("secondary", "md", "mt-2.5 w-full")}>
                     Pair With 1:1 Mentoring
                   </Link>
                   <p className="mt-3 text-center text-[11px] text-ink-faint">
-                    Sandbox checkout &amp; Student LMS activation arrives in Steps 4–5.
+                    Sandbox checkout unlocks the LMS workspace &amp; receipt instantly.
                   </p>
                 </>
               )}
