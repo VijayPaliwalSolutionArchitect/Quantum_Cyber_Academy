@@ -8,6 +8,7 @@ import { ScrollProgressBar } from "@/components/motion/MotionPrimitives";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CommandPalette } from "@/components/search/CommandPalette";
+import { ConsentBanner } from "@/components/privacy/ConsentBanner";
 
 export const metadata: Metadata = {
   title: {
@@ -54,6 +55,7 @@ export default async function RootLayout({
             user={session ? { fullName: session.fullName, role: session.role } : null}
           />
           <CommandPalette />
+          <ConsentBanner />
           <div className="flex-1">{children}</div>
           <SiteFooter />
         </PreferencesProvider>
