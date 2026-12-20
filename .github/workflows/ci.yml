@@ -25,5 +25,5 @@ jobs:
       - run: npm run db:seed
       - run: npm run typecheck
       - run: npm run lint
-      - run: npx tsx --test tests/core.test.ts
+      - run: npx tsx --test tests/core.test.ts tests/v3.test.ts
       - run: npx next build

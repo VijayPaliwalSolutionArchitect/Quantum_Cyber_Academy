@@ -56,26 +56,26 @@ export interface ContactFlagResult {
 
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const PHONE_RE = /(?:\+?\d[\d\s\-().]{7,}\d)/g;
-const HANDLE_RE = /(?:whatsapp|telegram|snapchat|instagram|discord)\s*[:@]?\s*[a-z0-9_.-]{3,}/gi;
+const HANDLE_RE = /(?:whatsapp|telegram|snapchat|instagram|discord)\s*(?:me\s*)?(?:[:@]|at|on)?\s*@?[a-z0-9_.-]{3,}/gi;
 const SECRECY_RE = /(?:don'?t tell (?:your )?(?:parents|mom|mum|dad)|keep this (?:a )?secret|meet me privately)/gi;
 
 export function scanForUnsafeContact(text: string): ContactFlagResult {
   const reasons: string[] = [];
   let redacted = text;
 
-  if (EMAIL_RE.test(text)) {
+  if (text.match(EMAIL_RE)) {
     reasons.push("EMAIL");
     redacted = redacted.replace(EMAIL_RE, "[email blocked]");
   }
-  if (PHONE_RE.test(text)) {
+  if (text.match(PHONE_RE)) {
     reasons.push("PHONE");
     redacted = redacted.replace(PHONE_RE, "[phone blocked]");
   }
-  if (HANDLE_RE.test(text)) {
+  if (text.match(HANDLE_RE)) {
     reasons.push("SOCIAL_HANDLE");
     redacted = redacted.replace(HANDLE_RE, "[off-platform handle blocked]");
   }
-  if (SECRECY_RE.test(text)) {
+  if (text.match(SECRECY_RE)) {
     reasons.push("GROOMING_SIGNAL");
   }
 
