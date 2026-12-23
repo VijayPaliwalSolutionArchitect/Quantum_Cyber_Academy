@@ -87,9 +87,12 @@ export function SiteHeader({
       <div className="border-b border-line-subtle/90 bg-[#07111F]/80 backdrop-blur-xl">
         <div className="qca-shell flex h-[72px] items-center justify-between gap-4">
           <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-            <div className="relative grid h-9 w-9 place-items-center rounded-xl border border-quantum-cyan/50 bg-gradient-to-br from-navy-750 to-navy-900 font-display text-base font-extrabold text-quantum-cyan shadow-[0_0_24px_rgba(50,214,255,0.22)] transition group-hover:scale-105">
-              Q
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo.png"
+              alt="Quantum Cyber Academy Brand Logo"
+              className="h-9 w-9 rounded-xl bg-white/95 object-contain p-0.5 shadow-[0_0_24px_rgba(50,214,255,0.22)] transition group-hover:scale-105"
+            />
             <div className="leading-tight">
               <p className="font-display text-[13px] font-extrabold tracking-[0.06em] text-ink">
                 QUANTUM <span className="text-quantum-cyan">CYBER</span>

@@ -25,6 +25,10 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE.name,
   },
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/brand/logo.png",
+  },
 };
 
 export default async function RootLayout({
