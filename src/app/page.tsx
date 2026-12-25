@@ -27,12 +27,17 @@ import { buttonClasses } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/ui/PriceDisplay";
 import { QuantumHeroCanvas } from "@/components/motion/QuantumHeroCanvas";
 import {
+  AnimatedCounter,
+  AuroraBackdrop,
+  KineticMarquee,
+  MagneticButton,
   QuantumPulseBadge,
   Reveal,
   SectionHeading,
   SpotlightCard,
   StaggerGroup,
   StaggerItem,
+  TiltCard,
 } from "@/components/motion/MotionPrimitives";
 import {
   AudiencePathways,
@@ -154,6 +159,7 @@ export default async function HomePage() {
 
       {/* ========== SECTION 03: HERO ========== */}
       <section className="relative overflow-hidden pb-16 pt-12 sm:pt-16 lg:pb-24 lg:pt-20">
+        <AuroraBackdrop />
         <div className="qca-grid-bg pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_78%)]" />
         <div className="qca-shell relative">
           <div className="grid items-center gap-12 lg:grid-cols-12">
@@ -168,7 +174,7 @@ export default async function HomePage() {
                   <br />
                   Learn Smarter.
                   <br />
-                  <span className="qca-gradient-text">Build the Future.</span>
+                  <span className="qca-shimmer-text">Build the Future.</span>
                 </h1>
               </Reveal>
 
@@ -182,13 +188,17 @@ export default async function HomePage() {
 
               <Reveal delay={0.28}>
                 <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                  <Link href="/courses" className={buttonClasses("primary", "lg")}>
-                    Explore Courses
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                  <Link href="/live-tuition" className={buttonClasses("secondary", "lg")}>
-                    Book Live Mentoring
-                  </Link>
+                  <MagneticButton>
+                    <Link href="/courses" className={buttonClasses("primary", "lg")}>
+                      Explore Courses
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </MagneticButton>
+                  <MagneticButton strength={0.16}>
+                    <Link href="/live-tuition" className={buttonClasses("secondary", "lg")}>
+                      Book Live Mentoring
+                    </Link>
+                  </MagneticButton>
                   <Link href="/diagnostic" className={buttonClasses("ghost", "lg", "text-quantum-cyan")}>
                     Free Readiness Quiz →
                   </Link>
@@ -199,13 +209,13 @@ export default async function HomePage() {
                 <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line/80 pt-6">
                   <div>
                     <p className="font-display text-2xl font-extrabold text-ink">
-                      {divisions.length}
+                      <AnimatedCounter value={divisions.length} />
                     </p>
                     <p className="text-xs text-ink-muted">Connected Divisions</p>
                   </div>
                   <div>
                     <p className="font-display text-2xl font-extrabold text-quantum-cyan">
-                      {publishedCount}
+                      <AnimatedCounter value={publishedCount} />
                     </p>
                     <p className="text-xs text-ink-muted">Launch Courses</p>
                   </div>
@@ -245,6 +255,25 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ========== KINETIC DISCIPLINE MARQUEE ========== */}
+      <section aria-label="Disciplines and exam boards covered" className="border-b border-line-subtle bg-[#060f1d]/80 py-2">
+        <KineticMarquee
+          items={[
+            "Artificial Intelligence & LLMs",
+            "Quantum Literacy (QC01)",
+            "Python · TypeScript · C#/.NET",
+            "UK GCSE & A-Level",
+            "US AP & IB Pathways",
+            "AU HSC & ATAR",
+            "CBSE · ICSE Foundations",
+            "Adaptive Bayesian Practice",
+            "W3C Verifiable Credentials",
+            "Rational Inquiry & Logic",
+            "Zero Biometric Emotion AI",
+          ]}
+        />
+      </section>
+
       {/* ========== SECTION 05: SUBJECT UNIVERSE (3 DIVISIONS) ========== */}
       <section className="qca-shell py-20 lg:py-24">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -274,12 +303,12 @@ export default async function HomePage() {
             return (
               <StaggerItem key={div.id}>
                 <Link href={`/subjects/${div.slug}`} className="block h-full">
-                  <SpotlightCard
-                    className="flex h-full flex-col p-7"
+                  <TiltCard
+                    className="flex h-full flex-col rounded-2xl border border-line/85 bg-[#0d192c]/85 p-7 backdrop-blur-md transition-colors duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_22px_55px_rgba(0,0,0,0.48)]"
                     spotlightColor={`${div.accentColor}26`}
                   >
                     <div
-                      className="mb-6 grid h-12 w-12 place-items-center rounded-2xl border border-white/10"
+                      className="mb-6 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 transition-transform duration-300 group-hover:scale-110"
                       style={{
                         backgroundColor: `${div.accentColor}1c`,
                         color: div.accentColor,
@@ -296,7 +325,7 @@ export default async function HomePage() {
                     <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
                       {div.description}
                     </p>
-                    <div className="mt-auto flex items-center justify-between border-t border-line/70 pt-4 mt-7 text-xs">
+                    <div className="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs">
                       <span className="text-ink-secondary">
                         {subjCount} {subjCount === 1 ? "subject" : "subjects"} · {crsCount}{" "}
                         {crsCount === 1 ? "course" : "courses"}
@@ -305,7 +334,7 @@ export default async function HomePage() {
                         Explore →
                       </span>
                     </div>
-                  </SpotlightCard>
+                  </TiltCard>
                 </Link>
               </StaggerItem>
             );

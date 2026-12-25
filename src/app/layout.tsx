@@ -4,6 +4,7 @@ import { SITE } from "@/lib/constants";
 import { getAnnouncementSettings } from "@/lib/data";
 import { getSession } from "@/lib/auth";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
+import { MotionRoot } from "@/components/providers/MotionRoot";
 import { ScrollProgressBar } from "@/components/motion/MotionPrimitives";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -52,17 +53,19 @@ export default async function RootLayout({
         />
       </head>
       <body className="flex min-h-screen flex-col font-sans">
-        <PreferencesProvider>
-          <ScrollProgressBar />
-          <SiteHeader
-            announcement={announcement}
-            user={session ? { fullName: session.fullName, role: session.role } : null}
-          />
-          <CommandPalette />
-          <ConsentBanner />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
-        </PreferencesProvider>
+        <MotionRoot>
+          <PreferencesProvider>
+            <ScrollProgressBar />
+            <SiteHeader
+              announcement={announcement}
+              user={session ? { fullName: session.fullName, role: session.role } : null}
+            />
+            <CommandPalette />
+            <ConsentBanner />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </PreferencesProvider>
+        </MotionRoot>
       </body>
     </html>
   );

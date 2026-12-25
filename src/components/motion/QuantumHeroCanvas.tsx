@@ -65,6 +65,7 @@ export function QuantumHeroCanvas() {
     let pointerX = 0.5;
     let pointerY = 0.5;
     let tabHidden = document.hidden;
+    const ripples: Array<{ x: number; y: number; r: number; alpha: number }> = [];
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, isLowPower ? 1.5 : 2);
@@ -94,6 +95,18 @@ export function QuantumHeroCanvas() {
       pointerY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     };
     canvas.addEventListener("mousemove", onMove);
+
+    const onClick = (e: MouseEvent) => {
+      if (isReduced) return;
+      const rect = canvas.getBoundingClientRect();
+      ripples.push({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        r: 12,
+        alpha: 0.72,
+      });
+    };
+    canvas.addEventListener("click", onClick);
 
     const particles = Array.from({ length: particleCount }, (_, i) => ({
       angle: (i / particleCount) * Math.PI * 2,
@@ -178,6 +191,19 @@ export function QuantumHeroCanvas() {
         ctx.globalAlpha = 1;
       });
 
+      // Click-triggered quantum wave ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 3.2;
+        rp.alpha *= 0.955;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(50, 214, 255, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        if (rp.alpha < 0.02) ripples.splice(i, 1);
+      }
+
       if (!isReduced) {
         rafId = requestAnimationFrame(render);
       }
@@ -190,6 +216,7 @@ export function QuantumHeroCanvas() {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("mousemove", onMove);
+      canvas.removeEventListener("click", onClick);
     };
   }, []);
 
@@ -201,7 +228,10 @@ export function QuantumHeroCanvas() {
       className="relative h-[380px] w-full overflow-hidden rounded-[30px] border border-line-strong/70 bg-[radial-gradient(circle_at_50%_45%,rgba(23,82,123,0.42),rgba(13,25,44,0.92)_62%,#07111f_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.6)] sm:h-[460px]"
     >
       <div className="qca-grid-bg pointer-events-none absolute inset-0 opacity-70" />
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full cursor-pointer" aria-hidden="true" />
+      <span className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/10 bg-[#050c17]/75 px-2.5 py-0.5 text-[10px] font-medium tracking-wider text-ink-muted backdrop-blur-md">
+        Interactive · move or click to pulse
+      </span>
 
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
         <motion.div

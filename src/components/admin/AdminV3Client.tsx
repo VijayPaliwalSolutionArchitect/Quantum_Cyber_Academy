@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   Bot,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AnimatedCounter, QCA_EASE } from "@/components/motion/MotionPrimitives";
 
 type TabId = "aiact" | "evals" | "moderation" | "entitlements" | "jobs" | "finance" | "supply";
 
@@ -249,7 +251,8 @@ export function AdminV3Client(props: AdminV3Props) {
         <div className="qca-card p-4">
           <p className="text-[11px] text-ink-muted">Skill Nodes / Items</p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">
-            {props.skillNodeCount} / {props.questionCount}
+            <AnimatedCounter value={props.skillNodeCount} /> /{" "}
+            <AnimatedCounter value={props.questionCount} />
           </p>
         </div>
         <div className="qca-card p-4">
@@ -280,22 +283,39 @@ export function AdminV3Client(props: AdminV3Props) {
       <div className="flex flex-wrap gap-2 border-b border-line pb-4">
         {tabs.map((t) => {
           const Icon = t.icon;
+          const active = tab === t.id;
           return (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                tab === t.id
-                  ? "border-quantum-cyan bg-quantum-cyan/15 text-quantum-cyan"
+              className={`relative flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                active
+                  ? "border-quantum-cyan/60 text-quantum-cyan"
                   : "border-line bg-navy-850 text-ink-secondary hover:border-line-strong"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
-              {t.label}
+              {active && (
+                <motion.span
+                  layoutId="admin-v3-tab-pill"
+                  transition={{ duration: 0.25, ease: QCA_EASE }}
+                  className="absolute inset-0 -z-0 rounded-xl bg-quantum-cyan/15"
+                />
+              )}
+              <Icon className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">{t.label}</span>
             </button>
           );
         })}
       </div>
+
+      <AnimatePresence mode="wait">
+      <motion.div
+        key={tab}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -6 }}
+        transition={{ duration: 0.2, ease: QCA_EASE }}
+      >
 
       {/* EU AI Act */}
       {tab === "aiact" && (
@@ -744,6 +764,8 @@ export function AdminV3Client(props: AdminV3Props) {
           </div>
         </div>
       )}
+      </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

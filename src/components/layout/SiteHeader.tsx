@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,10 +13,10 @@ import { buttonClasses } from "@/components/ui/button";
 const NAV_LINKS = [
   { href: "/subjects", label: "Explore" },
   { href: "/courses", label: "Courses" },
+  { href: "/today", label: "Today" },
   { href: "/labs", label: "Labs" },
   { href: "/live-tuition", label: "Live Tuition" },
   { href: "/mentors", label: "Mentors" },
-  { href: "/resources", label: "Resources" },
 ];
 
 export interface HeaderUser {
@@ -36,6 +36,14 @@ export function SiteHeader({
   const { currency, setCurrency, timezone } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bannerOpen, setBannerOpen] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const portalHref =
     user?.role === "ADMIN" ? "/admin" : user?.role === "TUTOR" ? "/tutor" : "/dashboard";
@@ -84,7 +92,14 @@ export function SiteHeader({
         )}
       </AnimatePresence>
 
-      <div className="border-b border-line-subtle/90 bg-[#07111F]/80 backdrop-blur-xl">
+      <div
+        className={cn(
+          "border-b transition-all duration-300",
+          scrolled
+            ? "border-line-strong/80 bg-[#050d1a]/92 shadow-[0_10px_36px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
+            : "border-line-subtle/90 bg-[#07111F]/78 backdrop-blur-xl"
+        )}
+      >
         <div className="qca-shell flex h-[72px] items-center justify-between gap-4">
           <Link href="/" className="group flex shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -251,6 +266,7 @@ export function SiteHeader({
                   <option value="GBP">GBP £</option>
                   <option value="USD">USD $</option>
                   <option value="AUD">AUD A$</option>
+                  <option value="INR">INR ₹</option>
                 </select>
                 {user ? (
                   <Link

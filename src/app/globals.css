@@ -21,6 +21,74 @@
     background: rgba(50, 214, 255, 0.28);
     color: #f5f8fc;
   }
+
+  :focus-visible {
+    outline: 2px solid #32D6FF;
+    outline-offset: 2px;
+  }
+
+  /* Custom refined dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #050c17;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1d314b;
+    border-radius: 9999px;
+    border: 2px solid #050c17;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2f5175;
+  }
+}
+
+/* Smooth infinite marquee & shimmer keyframes (compositor-only) */
+@keyframes qca-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes qca-shimmer-slide {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.qca-marquee-track {
+  animation: qca-marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.qca-shimmer-text {
+  background: linear-gradient(95deg, #f0fbff 0%, #5ce1ff 28%, #a79bff 58%, #32d6ff 82%, #f0fbff 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: qca-shimmer-slide 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .qca-marquee-track,
+  .qca-shimmer-text {
+    animation: none !important;
+  }
 }
 
 @layer components {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Atom, RotateCcw, Sparkles } from "lucide-react";
 import {
   KET_ONE,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/quantum";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { QCA_EASE } from "@/components/motion/MotionPrimitives";
 
 export function QuantumLabClient() {
   const [state, setState] = useState<QubitState>(KET_ZERO);
@@ -38,10 +40,16 @@ export function QuantumLabClient() {
         <Badge tone="cyan"><Atom className="h-3.5 w-3.5" /> Pure Browser State Simulator</Badge>
         <div className="rounded-2xl border border-line bg-navy-900/75 p-5 font-mono text-sm">
           <p className="text-[11px] uppercase tracking-wider text-ink-faint">Current Qubit State</p>
-          <p className="mt-2 text-lg text-ink">
+          <motion.p
+            key={`${state.alpha.toFixed(3)}-${state.beta.toFixed(3)}`}
+            initial={{ opacity: 0.4, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: QCA_EASE }}
+            className="mt-2 text-lg text-ink"
+          >
             |ψ⟩ = <span className="text-quantum-cyan">{state.alpha.toFixed(3)}</span>|0⟩ +{" "}
             <span className="text-violet-300">({state.beta.toFixed(3)})</span>|1⟩
-          </p>
+          </motion.p>
           <p className="mt-2 text-[11px] text-ink-faint">
             Circuit trace: {history.join(" → ")}
           </p>
@@ -49,9 +57,11 @@ export function QuantumLabClient() {
 
         <div className="flex flex-wrap gap-2.5">
           {(["H", "X", "Z", "Y"] as const).map((g) => (
-            <Button key={g} variant="primary" size="md" onClick={() => runGate(g)}>
-              Apply {g} Gate
-            </Button>
+            <motion.div key={g} whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
+              <Button variant="primary" size="md" onClick={() => runGate(g)}>
+                Apply {g} Gate
+              </Button>
+            </motion.div>
           ))}
         </div>
 
@@ -82,40 +92,56 @@ export function QuantumLabClient() {
             <div>
               <div className="flex justify-between text-xs font-mono">
                 <span className="text-quantum-cyan">P(|0⟩) = |α|²</span>
-                <span className="text-ink">{(p0 * 100).toFixed(1)}%</span>
+                <span className="tabular-nums text-ink">{(p0 * 100).toFixed(1)}%</span>
               </div>
               <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-navy-850">
-                <div className="h-full rounded-full bg-quantum-cyan transition-all duration-300" style={{ width: `${p0 * 100}%` }} />
+                <motion.div
+                  animate={{ scaleX: Math.max(0, Math.min(1, p0)) }}
+                  transition={{ duration: 0.4, ease: QCA_EASE }}
+                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-quantum-blue to-quantum-cyan will-change-transform"
+                />
               </div>
             </div>
             <div>
               <div className="flex justify-between text-xs font-mono">
                 <span className="text-violet-300">P(|1⟩) = |β|²</span>
-                <span className="text-ink">{(p1 * 100).toFixed(1)}%</span>
+                <span className="tabular-nums text-ink">{(p1 * 100).toFixed(1)}%</span>
               </div>
               <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-navy-850">
-                <div className="h-full rounded-full bg-quantum-violet transition-all duration-300" style={{ width: `${p1 * 100}%` }} />
+                <motion.div
+                  animate={{ scaleX: Math.max(0, Math.min(1, p1)) }}
+                  transition={{ duration: 0.4, ease: QCA_EASE }}
+                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-quantum-violet will-change-transform"
+                />
               </div>
             </div>
           </div>
 
-          {shots && (
-            <div className="mt-6 border-t border-line/70 pt-5">
-              <p className="mb-2 text-xs font-bold text-quantum-green">
-                Simulated 256-Shot Histogram
-              </p>
-              <div className="grid grid-cols-2 gap-3 text-center font-mono text-sm">
-                <div className="rounded-xl border border-quantum-cyan/30 bg-quantum-cyan/10 p-3">
-                  <p className="text-2xl font-extrabold text-quantum-cyan">{shots.zeros}</p>
-                  <p className="text-[11px] text-ink-muted">observed |0⟩</p>
+          <AnimatePresence>
+            {shots && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.28, ease: QCA_EASE }}
+                className="mt-6 border-t border-line/70 pt-5"
+              >
+                <p className="mb-2 text-xs font-bold text-quantum-green">
+                  Simulated 256-Shot Histogram
+                </p>
+                <div className="grid grid-cols-2 gap-3 text-center font-mono text-sm">
+                  <div className="rounded-xl border border-quantum-cyan/30 bg-quantum-cyan/10 p-3">
+                    <p className="text-2xl font-extrabold tabular-nums text-quantum-cyan">{shots.zeros}</p>
+                    <p className="text-[11px] text-ink-muted">observed |0⟩</p>
+                  </div>
+                  <div className="rounded-xl border border-quantum-violet/30 bg-quantum-violet/10 p-3">
+                    <p className="text-2xl font-extrabold tabular-nums text-violet-300">{shots.ones}</p>
+                    <p className="text-[11px] text-ink-muted">observed |1⟩</p>
+                  </div>
                 </div>
-                <div className="rounded-xl border border-quantum-violet/30 bg-quantum-violet/10 p-3">
-                  <p className="text-2xl font-extrabold text-violet-300">{shots.ones}</p>
-                  <p className="text-[11px] text-ink-muted">observed |1⟩</p>
-                </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

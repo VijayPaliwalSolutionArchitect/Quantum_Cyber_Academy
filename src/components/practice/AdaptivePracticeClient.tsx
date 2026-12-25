@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Brain,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { QCA_EASE } from "@/components/motion/MotionPrimitives";
 
 export interface PracticeItemDTO {
   id: string;
@@ -203,7 +205,15 @@ export function AdaptivePracticeClient({
         </div>
 
         {current ? (
-          <div className="qca-card p-6 sm:p-8">
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={current.id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.26, ease: QCA_EASE }}
+            className="qca-card p-6 sm:p-8"
+          >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-quantum-cyan">{current.code}</span>
@@ -336,7 +346,10 @@ export function AdaptivePracticeClient({
             )}
 
             {result && (
-              <div
+              <motion.div
+                initial={{ opacity: 0, scale: 0.98, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: QCA_EASE }}
                 className={`mt-6 rounded-2xl border p-5 ${
                   result.correct
                     ? "border-quantum-green/40 bg-quantum-green/10"
@@ -369,7 +382,7 @@ export function AdaptivePracticeClient({
                     <strong>{Math.round(result.masteryAfter * 100)}%</strong>
                   </p>
                 )}
-              </div>
+              </motion.div>
             )}
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -394,7 +407,8 @@ export function AdaptivePracticeClient({
                 </Link>
               )}
             </div>
-          </div>
+          </motion.div>
+          </AnimatePresence>
         ) : (
           <div className="qca-card p-8 text-center text-sm text-ink-muted">
             No active question-bank items found.
@@ -439,15 +453,16 @@ export function AdaptivePracticeClient({
                     <span className="font-mono text-quantum-cyan">{pct}%</span>
                   </div>
                   <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-navy-800">
-                    <div
-                      className={`h-full transition-all ${
+                    <motion.div
+                      animate={{ scaleX: Math.max(0.02, pct / 100) }}
+                      transition={{ duration: 0.45, ease: QCA_EASE }}
+                      className={`h-full w-full origin-left rounded-full will-change-transform ${
                         pct >= 80
                           ? "bg-quantum-green"
                           : pct >= 50
                           ? "bg-quantum-cyan"
                           : "bg-quantum-violet"
                       }`}
-                      style={{ width: `${pct}%` }}
                     />
                   </div>
                   <div className="mt-1 flex items-center justify-between text-[11px] text-ink-muted">

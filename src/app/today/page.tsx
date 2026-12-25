@@ -17,6 +17,14 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import {
+  AnimatedCounter,
+  AnimatedProgressBar,
+  Reveal,
+  SpotlightCard,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion/MotionPrimitives";
 
 export const dynamic = "force-dynamic";
 
@@ -97,85 +105,97 @@ export default async function TodayPage() {
       </div>
 
       {/* Top 4 KPI cards */}
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="qca-card p-5">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>Average Skill Mastery</span>
-            <Brain className="h-4 w-4 text-quantum-cyan" />
-          </div>
-          <p className="mt-2 font-display text-3xl font-extrabold text-ink">{avgMastery}%</p>
-          <p className="mt-1 text-xs text-ink-muted">Bayesian P(L) across {nodes.length} nodes</p>
-        </div>
+      <StaggerGroup className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StaggerItem>
+          <SpotlightCard className="h-full p-5">
+            <div className="flex items-center justify-between text-xs text-ink-muted">
+              <span>Average Skill Mastery</span>
+              <Brain className="h-4 w-4 text-quantum-cyan" />
+            </div>
+            <p className="mt-2 font-display text-3xl font-extrabold text-ink">
+              <AnimatedCounter value={avgMastery} suffix="%" />
+            </p>
+            <p className="mt-1 text-xs text-ink-muted">Bayesian P(L) across {nodes.length} nodes</p>
+          </SpotlightCard>
+        </StaggerItem>
 
-        <div className="qca-card p-5">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>10-Min Review Queue</span>
-            <RefreshCw className="h-4 w-4 text-quantum-violet" />
-          </div>
-          <p className="mt-2 font-display text-3xl font-extrabold text-ink">{dueReviews}</p>
-          <Link
-            href="/review"
-            className="mt-1 inline-block text-xs text-quantum-cyan hover:underline"
-          >
-            Open SM-2 spaced review →
-          </Link>
-        </div>
+        <StaggerItem>
+          <SpotlightCard className="h-full p-5" spotlightColor="rgba(139,124,255,0.16)">
+            <div className="flex items-center justify-between text-xs text-ink-muted">
+              <span>10-Min Review Queue</span>
+              <RefreshCw className="h-4 w-4 text-quantum-violet" />
+            </div>
+            <p className="mt-2 font-display text-3xl font-extrabold text-ink">
+              <AnimatedCounter value={dueReviews} />
+            </p>
+            <Link
+              href="/review"
+              className="mt-1 inline-block text-xs text-quantum-cyan hover:underline"
+            >
+              Open SM-2 spaced review →
+            </Link>
+          </SpotlightCard>
+        </StaggerItem>
 
-        <div className="qca-card p-5">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>Next Live Session</span>
-            <CalendarClock className="h-4 w-4 text-quantum-green" />
-          </div>
-          {nextBooking ? (
-            <>
-              <p className="mt-2 text-sm font-semibold text-ink">
-                {new Date(nextBooking.startAtUtc).toLocaleString("en-GB", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </p>
-              <Link
-                href={`/classroom/${nextBooking.id}`}
-                className="mt-1 inline-block text-xs text-quantum-green hover:underline"
-              >
-                With {nextBooking.mentor.displayName} · Enter classroom →
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="mt-2 text-sm font-semibold text-ink-secondary">No session booked</p>
-              <Link
-                href="/live-tuition/book"
-                className="mt-1 inline-block text-xs text-quantum-cyan hover:underline"
-              >
-                Book 1:1 mentor slot →
-              </Link>
-            </>
-          )}
-        </div>
+        <StaggerItem>
+          <SpotlightCard className="h-full p-5" spotlightColor="rgba(66,214,170,0.16)">
+            <div className="flex items-center justify-between text-xs text-ink-muted">
+              <span>Next Live Session</span>
+              <CalendarClock className="h-4 w-4 text-quantum-green" />
+            </div>
+            {nextBooking ? (
+              <>
+                <p className="mt-2 text-sm font-semibold text-ink">
+                  {new Date(nextBooking.startAtUtc).toLocaleString("en-GB", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </p>
+                <Link
+                  href={`/classroom/${nextBooking.id}`}
+                  className="mt-1 inline-block text-xs text-quantum-green hover:underline"
+                >
+                  With {nextBooking.mentor.displayName} · Enter classroom →
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-sm font-semibold text-ink-secondary">No session booked</p>
+                <Link
+                  href="/live-tuition/book"
+                  className="mt-1 inline-block text-xs text-quantum-cyan hover:underline"
+                >
+                  Book 1:1 mentor slot →
+                </Link>
+              </>
+            )}
+          </SpotlightCard>
+        </StaggerItem>
 
-        <div className="qca-card p-5">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>Active Accommodations</span>
-            <HeartHandshake className="h-4 w-4 text-quantum-amber" />
-          </div>
-          <p className="mt-2 text-lg font-semibold text-ink">
-            {accommodation
-              ? `+${accommodation.extraTimePct}% time · ${accommodation.readerMode}`
-              : "Standard timing"}
-          </p>
-          <Link
-            href="/accommodations"
-            className="mt-1 inline-block text-xs text-quantum-amber hover:underline"
-          >
-            Update access arrangements →
-          </Link>
-        </div>
-      </div>
+        <StaggerItem>
+          <SpotlightCard className="h-full p-5" spotlightColor="rgba(255,189,89,0.15)">
+            <div className="flex items-center justify-between text-xs text-ink-muted">
+              <span>Active Accommodations</span>
+              <HeartHandshake className="h-4 w-4 text-quantum-amber" />
+            </div>
+            <p className="mt-2 text-lg font-semibold text-ink">
+              {accommodation
+                ? `+${accommodation.extraTimePct}% time · ${accommodation.readerMode}`
+                : "Standard timing"}
+            </p>
+            <Link
+              href="/accommodations"
+              className="mt-1 inline-block text-xs text-quantum-amber hover:underline"
+            >
+              Update access arrangements →
+            </Link>
+          </SpotlightCard>
+        </StaggerItem>
+      </StaggerGroup>
 
       {/* Main grid */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="qca-card p-6 lg:col-span-7">
+        <Reveal className="qca-card p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-xl font-semibold text-ink">
               Skill Mastery Snapshot (BKT)
@@ -185,7 +205,7 @@ export default async function TodayPage() {
             </Link>
           </div>
           <div className="space-y-3.5">
-            {nodes.map((node) => {
+            {nodes.map((node, idx) => {
               const pct = Math.round((estMap.get(node.code) ?? 0.25) * 100);
               return (
                 <div key={node.code}>
@@ -195,23 +215,23 @@ export default async function TodayPage() {
                       {pct}% · {node.bloomLevel}
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-navy-800">
-                    <div
-                      className={`h-full rounded-full ${
-                        pct >= 80
-                          ? "bg-quantum-green"
-                          : pct >= 50
-                          ? "bg-quantum-cyan"
-                          : "bg-quantum-violet"
-                      }`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
+                  <AnimatedProgressBar
+                    percent={pct}
+                    heightClass="h-2.5"
+                    delay={idx * 0.06}
+                    colorClass={
+                      pct >= 80
+                        ? "bg-quantum-green"
+                        : pct >= 50
+                        ? "bg-quantum-cyan"
+                        : "bg-quantum-violet"
+                    }
+                  />
                 </div>
               );
             })}
           </div>
-        </section>
+        </Reveal>
 
         <section className="space-y-4 lg:col-span-5">
           <div className="qca-card p-6">
