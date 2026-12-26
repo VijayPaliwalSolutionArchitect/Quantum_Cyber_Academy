@@ -8,10 +8,13 @@ export function SiteFooter() {
       <div className="qca-shell py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="grid h-9 w-9 place-items-center rounded-xl border border-quantum-cyan/50 bg-navy-850 font-display text-base font-extrabold text-quantum-cyan shadow-glow">
-                Q
-              </div>
+            <Link href="/" className="group flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/logo.png"
+                alt="Quantum Cyber Academy Brand Logo"
+                className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(50,214,255,0.4)] transition duration-300 group-hover:scale-105"
+              />
               <div>
                 <p className="font-display text-sm font-extrabold tracking-wider text-ink">
                   QUANTUM <span className="text-quantum-cyan">CYBER</span> ACADEMY

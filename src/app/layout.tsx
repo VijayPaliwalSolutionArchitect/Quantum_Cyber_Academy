@@ -25,10 +25,30 @@ export const metadata: Metadata = {
       "Explore AI, science, technology and mathematics through practical courses and expert online mentoring.",
     type: "website",
     siteName: SITE.name,
+    images: [
+      {
+        url: "/brand/og-cover.png",
+        width: 1200,
+        height: 630,
+        alt: `${SITE.name} — ${SITE.tagline}`,
+      },
+    ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: `Learn Beyond the Boundaries | ${SITE.name}`,
+    description:
+      "Explore AI, science, technology and mathematics through practical courses and expert online mentoring.",
+    images: ["/brand/og-cover.png"],
+  },
+  manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.ico",
-    apple: "/brand/logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/brand/logo.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/brand/apple-touch-icon.png",
   },
 };
 

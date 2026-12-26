@@ -6,5 +6,17 @@
   "display": "standalone",
   "background_color": "#07111F",
   "theme_color": "#32D6FF",
-  "icons": []
+  "icons": [
+    {
+      "src": "/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

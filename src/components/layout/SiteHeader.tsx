@@ -106,7 +106,7 @@ export function SiteHeader({
             <img
               src="/brand/logo.png"
               alt="Quantum Cyber Academy Brand Logo"
-              className="h-9 w-9 rounded-xl bg-white/95 object-contain p-0.5 shadow-[0_0_24px_rgba(50,214,255,0.22)] transition group-hover:scale-105"
+              className="h-10 w-10 object-contain drop-shadow-[0_0_12px_rgba(50,214,255,0.45)] transition duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_18px_rgba(50,214,255,0.75)]"
             />
             <div className="leading-tight">
               <p className="font-display text-[13px] font-extrabold tracking-[0.06em] text-ink">
