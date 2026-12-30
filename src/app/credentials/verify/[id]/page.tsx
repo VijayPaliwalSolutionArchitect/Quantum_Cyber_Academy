@@ -1,9 +1,9 @@
 import React from "react";
-import Link from "next/link";
-import { ArrowLeft, Award, CheckCircle2, ShieldAlert, XCircle } from "lucide-react";
+import { Award, CheckCircle2, ShieldAlert, XCircle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { verifyCredentialSignature } from "@/lib/credentials";
 import { Badge } from "@/components/ui/badge";
+import { SubPageShell } from "@/components/layout/PageShells";
 
 export const dynamic = "force-dynamic";
 
@@ -26,25 +26,24 @@ export default async function VerifyCredentialPage({
 
   if (!vc) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <Link
-          href="/today"
-          className="mb-6 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-quantum-cyan"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Quantum Cyber Academy
-        </Link>
+      <SubPageShell
+        backHref="/today"
+        backLabel="Back to Today Cockpit"
+        eyebrow="Credential Registry"
+        narrow
+        title="Credential Not Found"
+      >
         <div className="rounded-2xl border border-quantum-rose/40 bg-quantum-rose/10 p-8">
           <div className="flex items-center gap-3">
             <XCircle className="h-7 w-7 text-quantum-rose" />
-            <h1 className="font-display text-2xl font-bold text-ink">Credential Not Found</h1>
+            <h2 className="font-display text-xl font-bold text-ink">No Matching Record</h2>
           </div>
           <p className="mt-3 text-sm text-ink-secondary">
             No verifiable credential matched ID <code className="font-mono">{id}</code>. Confirm the
             identifier or contact Quantum Cyber Academy support.
           </p>
         </div>
-      </main>
+      </SubPageShell>
     );
   }
 
@@ -53,46 +52,44 @@ export default async function VerifyCredentialPage({
   const valid = signatureValid && !revoked;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <Link
-        href="/today"
-        className="mb-6 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-quantum-cyan"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to Quantum Cyber Academy
-      </Link>
-
+    <SubPageShell
+      backHref="/today"
+      backLabel="Back to Today Cockpit"
+      eyebrow="W3C VC / Open Badges 3.0 Verifier"
+      narrow
+      badges={
+        <Badge tone={valid ? "green" : "rose"}>
+          {valid ? "VALID · W3C VC / OB 3.0" : revoked ? "REVOKED" : "TAMPERED"}
+        </Badge>
+      }
+      title={
+        valid
+          ? "Verified Credential"
+          : revoked
+          ? "Credential Revoked"
+          : "Signature Verification Failed"
+      }
+      description={vc.credentialId}
+    >
       <div
-        className={`rounded-3xl border p-8 ${
+        className={`rounded-3xl border p-7 sm:p-8 ${
           valid
             ? "border-quantum-green/40 bg-quantum-green/10"
             : "border-quantum-rose/40 bg-quantum-rose/10"
         }`}
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            {valid ? (
-              <CheckCircle2 className="h-9 w-9 text-quantum-green" />
-            ) : (
-              <ShieldAlert className="h-9 w-9 text-quantum-rose" />
-            )}
-            <div>
-              <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-                {valid
-                  ? "Verified Credential"
-                  : revoked
-                  ? "Credential Revoked"
-                  : "Signature Verification Failed"}
-              </h1>
-              <p className="font-mono text-xs text-ink-secondary">{vc.credentialId}</p>
-            </div>
-          </div>
-          <Badge tone={valid ? "green" : "rose"}>
-            {valid ? "VALID · W3C VC / OB 3.0" : revoked ? "REVOKED" : "TAMPERED"}
-          </Badge>
+        <div className="mb-6 flex items-center gap-3">
+          {valid ? (
+            <CheckCircle2 className="h-8 w-8 text-quantum-green" />
+          ) : (
+            <ShieldAlert className="h-8 w-8 text-quantum-rose" />
+          )}
+          <span className="font-display text-lg font-bold text-ink">
+            {valid ? "Cryptographic Proof Valid" : revoked ? "Revoked by Issuer" : "Integrity Warning"}
+          </span>
         </div>
 
-        <dl className="mt-8 grid gap-4 rounded-2xl border border-line bg-navy-900/80 p-6 sm:grid-cols-2">
+        <dl className="grid gap-4 rounded-2xl border border-line bg-navy-900/85 p-6 sm:grid-cols-2">
           <div>
             <dt className="text-xs uppercase tracking-wider text-ink-muted">Recipient</dt>
             <dd className="mt-1 text-base font-semibold text-ink">{vc.recipientName}</dd>
@@ -149,6 +146,6 @@ export default async function VerifyCredentialPage({
           </pre>
         </details>
       </div>
-    </main>
+    </SubPageShell>
   );
 }

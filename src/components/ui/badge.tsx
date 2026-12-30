@@ -5,8 +5,8 @@ type BadgeTone = "cyan" | "blue" | "violet" | "amber" | "green" | "rose" | "neut
 
 const tones: Record<BadgeTone, string> = {
   cyan: "bg-quantum-cyan/15 text-quantum-cyan border-quantum-cyan/30",
-  blue: "bg-quantum-blue/15 text-sky-300 border-quantum-blue/30",
-  violet: "bg-quantum-violet/15 text-violet-300 border-quantum-violet/30",
+  blue: "bg-quantum-blue/15 text-quantum-blue border-quantum-blue/35",
+  violet: "bg-quantum-violet/15 text-quantum-violet border-quantum-violet/30",
   amber: "bg-quantum-amber/15 text-quantum-amber border-quantum-amber/30",
   green: "bg-quantum-green/15 text-quantum-green border-quantum-green/30",
   rose: "bg-quantum-rose/15 text-quantum-rose border-quantum-rose/30",

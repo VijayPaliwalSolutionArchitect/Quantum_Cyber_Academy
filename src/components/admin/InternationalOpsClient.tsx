@@ -136,7 +136,7 @@ export function InternationalOpsClient({
               </div>
               <p className="font-display text-lg font-bold text-ink">{m.name}</p>
               <p className="text-ink-muted">{m.defaultLocale} · {m.defaultCurrency} · {m.taxRegime}</p>
-              <p className="text-[11px] text-amber-200">
+              <p className="text-[11px] text-quantum-amber">
                 Pack: {m.safeguardingPack} {m.requiresCounsel ? "· Counsel sign-off required" : ""}
               </p>
             </div>
@@ -172,7 +172,7 @@ export function InternationalOpsClient({
           </div>
           <div className="rounded-xl border border-line bg-navy-900/70 p-4">
             <p className="text-ink-muted">Est. Payment Fee</p>
-            <p className="mt-1 font-display text-2xl font-extrabold text-amber-300">£{feeGbp.toFixed(2)}</p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-quantum-amber">£{feeGbp.toFixed(2)}</p>
           </div>
           <div className="col-span-2 rounded-xl border border-quantum-cyan/35 bg-quantum-cyan/10 p-4">
             <p className="text-ink-muted">Contribution Margin (Pre-Tax)</p>

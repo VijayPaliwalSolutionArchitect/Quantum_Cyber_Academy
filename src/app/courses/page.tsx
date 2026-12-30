@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
-import { SectionHeading } from "@/components/motion/MotionPrimitives";
+import { MajorPageShell } from "@/components/layout/PageShells";
 import { CourseCatalogClient } from "@/components/courses/CourseCatalogClient";
 
 export const dynamic = "force-dynamic";
@@ -54,17 +54,15 @@ export default async function CoursesPage({
   }));
 
   return (
-    <main className="qca-shell py-14 lg:py-20">
-      <SectionHeading
-        eyebrow="The Course Catalogue"
-        title={
-          <>
-            Find your next <span className="qca-gradient-text">frontier.</span>
-          </>
-        }
-        description="Structured courses, flagship capstone programmes and clearly labelled upcoming waitlist titles."
-        className="mb-10"
-      />
+    <MajorPageShell
+      eyebrow="The Course Catalogue"
+      title={
+        <>
+          Find your next <span className="qca-gradient-text">frontier.</span>
+        </>
+      }
+      description="Structured courses, flagship capstone programmes and clearly labelled upcoming waitlist titles."
+    >
       <CourseCatalogClient
         courses={mapped}
         divisions={divisions}
@@ -72,10 +70,10 @@ export default async function CoursesPage({
         initialSubject={sp.subject || "ALL"}
         initialAudience={sp.audience || "ALL"}
       />
-      <div className="mt-10 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-xs leading-relaxed text-amber-200">
-        <strong>Catalogue Note:</strong> Launch pricing is draft regional pricing pending final commercial
+      <div className="mt-10 rounded-2xl border border-quantum-amber/35 bg-quantum-amber/10 px-5 py-4 text-xs leading-relaxed text-ink-secondary">
+        <strong className="text-quantum-amber">Catalogue Note:</strong> Launch pricing is draft regional pricing pending final commercial
         confirmation. Upcoming courses are honestly labelled as waitlist opportunities rather than active enrolments.
       </div>
-    </main>
+    </MajorPageShell>
   );
 }

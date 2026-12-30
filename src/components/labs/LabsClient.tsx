@@ -217,7 +217,7 @@ print("Similarity:", cosine_similarity([1, 2, 3], [2, 4, 6]))`
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-line bg-[#060f1d] p-3 lg:col-span-8">
+          <div className="overflow-hidden rounded-2xl border border-line bg-navy-950 p-3 lg:col-span-8">
             <svg viewBox="0 0 600 280" className="h-[290px] w-full">
               {/* Grid lines */}
               {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -313,7 +313,7 @@ print("Similarity:", cosine_similarity([1, 2, 3], [2, 4, 6]))`
             </Button>
           </div>
           <textarea rows={9} className="qca-input font-mono text-xs leading-relaxed" value={pyCode} onChange={(e) => setPyCode(e.target.value)} />
-          <pre className="whitespace-pre-wrap rounded-2xl border border-line bg-[#050c17] p-4 font-mono text-xs text-quantum-cyan">
+          <pre className="whitespace-pre-wrap rounded-2xl border border-line bg-navy-950 p-4 font-mono text-xs text-quantum-cyan">
             {pyOutput}
           </pre>
         </div>

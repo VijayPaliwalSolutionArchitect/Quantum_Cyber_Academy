@@ -38,7 +38,7 @@ export function ConsentBanner() {
     <div
       role="dialog"
       aria-label="Privacy and cookie consent"
-      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-3xl rounded-2xl border border-line-strong bg-[#091526]/95 p-5 shadow-panel backdrop-blur-xl"
+      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-3xl rounded-2xl border border-line-strong bg-navy-900/95 p-5 shadow-panel backdrop-blur-xl"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">

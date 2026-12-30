@@ -48,7 +48,7 @@ export function QuantumLabClient() {
             className="mt-2 text-lg text-ink"
           >
             |ψ⟩ = <span className="text-quantum-cyan">{state.alpha.toFixed(3)}</span>|0⟩ +{" "}
-            <span className="text-violet-300">({state.beta.toFixed(3)})</span>|1⟩
+            <span className="text-quantum-violet">({state.beta.toFixed(3)})</span>|1⟩
           </motion.p>
           <p className="mt-2 text-[11px] text-ink-faint">
             Circuit trace: {history.join(" → ")}
@@ -84,7 +84,7 @@ export function QuantumLabClient() {
       </div>
 
       <div className="space-y-5 lg:col-span-6">
-        <div className="rounded-2xl border border-line bg-[#060f1d] p-6">
+        <div className="rounded-2xl border border-line bg-navy-950 p-6">
           <p className="mb-4 text-xs font-bold uppercase tracking-wider text-ink-muted">
             Theoretical Measurement Probabilities
           </p>
@@ -104,7 +104,7 @@ export function QuantumLabClient() {
             </div>
             <div>
               <div className="flex justify-between text-xs font-mono">
-                <span className="text-violet-300">P(|1⟩) = |β|²</span>
+                <span className="text-quantum-violet">P(|1⟩) = |β|²</span>
                 <span className="tabular-nums text-ink">{(p1 * 100).toFixed(1)}%</span>
               </div>
               <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-navy-850">
@@ -135,7 +135,7 @@ export function QuantumLabClient() {
                     <p className="text-[11px] text-ink-muted">observed |0⟩</p>
                   </div>
                   <div className="rounded-xl border border-quantum-violet/30 bg-quantum-violet/10 p-3">
-                    <p className="text-2xl font-extrabold tabular-nums text-violet-300">{shots.ones}</p>
+                    <p className="text-2xl font-extrabold tabular-nums text-quantum-violet">{shots.ones}</p>
                     <p className="text-[11px] text-ink-muted">observed |1⟩</p>
                   </div>
                 </div>

@@ -88,7 +88,7 @@ export function ClassroomClient({
             onMouseMove={moveDraw}
             onMouseUp={() => setDrawing(false)}
             onMouseLeave={() => setDrawing(false)}
-            className="h-[300px] w-full cursor-crosshair rounded-xl border border-line bg-[#060f1d]"
+            className="h-[300px] w-full cursor-crosshair rounded-xl border border-line bg-navy-950"
           />
         </div>
 

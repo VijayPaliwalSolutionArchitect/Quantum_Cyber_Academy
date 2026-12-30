@@ -11,7 +11,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-quantum-cyan text-[#04121B] border border-quantum-cyan hover:brightness-110 shadow-glow",
+    "bg-quantum-cyan text-navy-950 border border-quantum-cyan hover:brightness-110 shadow-glow",
   secondary:
     "bg-navy-750 text-ink border border-line hover:border-line-strong hover:bg-navy-700",
   outline:

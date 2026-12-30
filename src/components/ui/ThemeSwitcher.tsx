@@ -11,13 +11,13 @@ const OPTIONS: Array<{ id: QcaTheme; label: string; dotClass: string; title: str
     id: "azure",
     label: "Azure",
     dotClass: "bg-gradient-to-tr from-[#007FFF] to-[#32D6FF]",
-    title: "Switch to Azure theme (Cyan / Cobalt / Violet)",
+    title: "Switch to Azure theme (Deep Navy / Cyan / Violet)",
   },
   {
-    id: "prism",
-    label: "Prism RGB",
-    dotClass: "bg-gradient-to-tr from-[#FF2E93] via-[#FFB800] to-[#00F5D4]",
-    title: "Switch to Prism RGB theme (Multi-color RGB spectrum)",
+    id: "amber",
+    label: "Amber",
+    dotClass: "bg-gradient-to-tr from-[#F97316] to-[#FBBF24]",
+    title: "Switch to Amber theme (Warm Obsidian / Amber Gold / Copper)",
   },
 ];
 
@@ -52,12 +52,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
               <motion.span
                 layoutId={compact ? "qca-theme-pill-m" : "qca-theme-pill-d"}
                 transition={{ duration: 0.25, ease: QCA_EASE }}
-                className={cn(
-                  "absolute inset-0 -z-0 rounded-[10px] border",
-                  opt.id === "prism"
-                    ? "border-[#FF2E93]/50 bg-gradient-to-r from-[#FF2E93]/20 via-[#FFB800]/15 to-[#00F5D4]/20"
-                    : "border-quantum-cyan/45 bg-quantum-cyan/15"
-                )}
+                className="absolute inset-0 -z-0 rounded-[10px] border border-quantum-cyan/45 bg-quantum-cyan/15"
               />
             )}
             <span
@@ -67,9 +62,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
               )}
               aria-hidden="true"
             />
-            <span className="relative z-10 whitespace-nowrap">
-              {compact && opt.id === "prism" ? "RGB" : opt.label}
-            </span>
+            <span className="relative z-10 whitespace-nowrap">{opt.label}</span>
           </button>
         );
       })}

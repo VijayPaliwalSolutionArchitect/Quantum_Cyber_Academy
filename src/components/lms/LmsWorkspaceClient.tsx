@@ -392,7 +392,7 @@ export function LmsWorkspaceClient({
                         className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition ${
                           activeQuizId === q.id
                             ? "bg-quantum-violet/20 text-violet-200"
-                            : "text-violet-300/90 hover:bg-navy-800/60"
+                            : "text-quantum-violet/90 hover:bg-navy-800/60"
                         }`}
                       >
                         <FileQuestion className="h-3.5 w-3.5 shrink-0" />
@@ -478,7 +478,7 @@ export function LmsWorkspaceClient({
                 className={`rounded-2xl border p-5 ${
                   quizResult.passed
                     ? "border-quantum-green/40 bg-quantum-green/10 text-quantum-green"
-                    : "border-amber-500/40 bg-amber-500/10 text-amber-200"
+                    : "border-amber-500/40 bg-quantum-amber/10 text-quantum-amber"
                 }`}
               >
                 <p className="font-display text-xl font-extrabold">
@@ -666,7 +666,7 @@ export function LmsWorkspaceClient({
                           </blockquote>
                         )}
                         <p className="font-semibold text-quantum-cyan">Think about this: {h.guide}</p>
-                        {h.integrity && <p className="text-[11px] text-amber-200">{h.integrity}</p>}
+                        {h.integrity && <p className="text-[11px] text-quantum-amber">{h.integrity}</p>}
                       </div>
                     ))}
                   </div>

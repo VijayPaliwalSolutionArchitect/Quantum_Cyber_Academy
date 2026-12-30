@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, hasRole } from "@/lib/auth";
-import { SectionHeading } from "@/components/motion/MotionPrimitives";
+import { AdminSectionShell } from "@/components/layout/PageShells";
 import { SplitLessonEditor } from "@/components/admin/SplitLessonEditor";
 
 export const dynamic = "force-dynamic";
@@ -25,17 +25,17 @@ export default async function AdminEditorPage() {
   });
 
   return (
-    <main className="qca-shell py-12 lg:py-16">
-      <SectionHeading
-        eyebrow="Admin CMS · Studio"
-        title={
-          <>
-            Split-Pane <span className="qca-gradient-text">Lesson &amp; Quiz Editor.</span>
-          </>
-        }
-        description="Edit Markdown, code and LaTeX side-by-side with version snapshots and human-reviewed draft quiz generation."
-        className="mb-8"
-      />
+    <AdminSectionShell
+      backHref="/admin"
+      backLabel="Back to QCA Studio Dashboard"
+      eyebrow="QCA Studio · Lesson CMS"
+      title={
+        <>
+          Split-Pane <span className="qca-gradient-text">Lesson &amp; Quiz Editor.</span>
+        </>
+      }
+      description="Edit Markdown, code and LaTeX side-by-side with version snapshots and human-reviewed draft quiz generation."
+    >
       <SplitLessonEditor
         lessons={lessons.map((l) => ({
           id: l.id,
@@ -52,6 +52,6 @@ export default async function AdminEditorPage() {
           })),
         }))}
       />
-    </main>
+    </AdminSectionShell>
   );
 }

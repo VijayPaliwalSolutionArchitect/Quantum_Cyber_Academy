@@ -38,7 +38,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
   return (
     <Link href={`/courses/${course.slug}`} className="block h-full">
       <SpotlightCard
-        className="qca-rgb-ring flex h-full flex-col p-0"
+        className="qca-accent-ring flex h-full flex-col p-0"
         spotlightColor={
           course.isFlagship
             ? "rgb(var(--qca-cyan) / 0.20)"

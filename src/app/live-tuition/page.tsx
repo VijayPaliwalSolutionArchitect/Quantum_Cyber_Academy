@@ -30,7 +30,7 @@ export default async function LiveTuitionPage() {
   return (
     <main className="qca-shell py-14 lg:py-20">
       <Reveal>
-        <div className="qca-feature qca-rgb-ring grid items-center gap-8 lg:grid-cols-12">
+        <div className="qca-feature qca-accent-ring grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Badge tone="amber" className="mb-4">
               <Video className="h-3.5 w-3.5" />

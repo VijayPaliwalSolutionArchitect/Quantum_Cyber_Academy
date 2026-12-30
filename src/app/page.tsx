@@ -236,7 +236,7 @@ export default async function HomePage() {
       </section>
 
       {/* ========== SECTION 04: TRUST STRIP ========== */}
-      <section className="border-y border-line-subtle bg-[#091526]/70 py-6 backdrop-blur-md">
+      <section className="border-y border-line-subtle bg-navy-900/75 py-6 backdrop-blur-md">
         <div className="qca-shell">
           <div className="grid grid-cols-2 gap-4 text-xs sm:text-sm lg:grid-cols-4">
             {[
@@ -257,7 +257,7 @@ export default async function HomePage() {
       </section>
 
       {/* ========== KINETIC DISCIPLINE MARQUEE ========== */}
-      <section aria-label="Disciplines and exam boards covered" className="border-b border-line-subtle bg-[#060f1d]/80 py-2">
+      <section aria-label="Disciplines and exam boards covered" className="border-b border-line-subtle bg-navy-950/80 py-2">
         <KineticMarquee
           items={[
             "Artificial Intelligence & LLMs",
@@ -306,7 +306,7 @@ export default async function HomePage() {
               <StaggerItem key={div.id}>
                 <Link href={`/subjects/${div.slug}`} className="block h-full">
                   <TiltCard
-                    className="qca-rgb-ring flex h-full flex-col overflow-hidden rounded-2xl border border-line/85 bg-navy-850/90 backdrop-blur-md transition-colors duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_22px_55px_rgba(0,0,0,0.48)]"
+                    className="qca-accent-ring flex h-full flex-col overflow-hidden rounded-2xl border border-line/85 bg-navy-850/90 backdrop-blur-md transition-colors duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_22px_55px_rgba(0,0,0,0.48)]"
                     spotlightColor={`${div.accentColor}26`}
                   >
                     <div className="relative h-44 w-full overflow-hidden border-b border-line/60">
@@ -367,7 +367,7 @@ export default async function HomePage() {
       </section>
 
       {/* ========== SECTION 06: FEATURED FLAGSHIP PROGRAMMES ========== */}
-      <section className="border-y border-line-subtle bg-[#081322]/60 py-20 lg:py-24">
+      <section className="border-y border-line-subtle bg-navy-950/60 py-20 lg:py-24">
         <div className="qca-shell">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <SectionHeading
@@ -396,7 +396,7 @@ export default async function HomePage() {
               });
               return (
                 <StaggerItem key={course.id}>
-                  <SpotlightCard className="qca-rgb-ring flex h-full flex-col p-0" spotlightColor="rgb(var(--qca-cyan) / 0.20)">
+                  <SpotlightCard className="qca-accent-ring flex h-full flex-col p-0" spotlightColor="rgb(var(--qca-cyan) / 0.20)">
                     <div className="relative h-44 w-full overflow-hidden border-b border-line/60">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -542,7 +542,7 @@ export default async function HomePage() {
       </section>
 
       {/* ========== SECTION 08: MENTOR INTRODUCTION ========== */}
-      <section className="border-y border-line-subtle bg-[#081322]/60 py-20 lg:py-24">
+      <section className="border-y border-line-subtle bg-navy-950/60 py-20 lg:py-24">
         <div className="qca-shell">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <SectionHeading
@@ -700,7 +700,7 @@ export default async function HomePage() {
       </section>
 
       {/* ========== SECTION 11: LEARNING RESOURCES ========== */}
-      <section className="border-y border-line-subtle bg-[#081322]/60 py-20 lg:py-24">
+      <section className="border-y border-line-subtle bg-navy-950/60 py-20 lg:py-24">
         <div className="qca-shell">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <SectionHeading

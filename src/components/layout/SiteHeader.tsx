@@ -68,7 +68,7 @@ export function SiteHeader({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-b border-quantum-cyan/20 bg-gradient-to-r from-[#0a233d] via-[#131d40] to-[#0a233d]"
+            className="overflow-hidden border-b border-quantum-cyan/20 bg-gradient-to-r qca-banner-bar"
           >
             <div className="qca-shell flex items-center justify-between gap-3 py-2 text-xs">
               <Link
@@ -236,7 +236,7 @@ export function SiteHeader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="border-b border-line bg-[#081322]/98 backdrop-blur-2xl lg:hidden"
+            className="border-b border-line bg-navy-950/95 backdrop-blur-2xl lg:hidden"
           >
             <div className="qca-shell flex flex-col gap-1 py-4">
               {NAV_LINKS.map((item) => (

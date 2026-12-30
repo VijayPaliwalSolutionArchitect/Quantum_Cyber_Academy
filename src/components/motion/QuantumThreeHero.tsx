@@ -24,7 +24,7 @@ const CHIPS: NodeChip[] = [
   {
     label: "QUANTUM & PHYSICS",
     sub: "Mechanics → Qubits",
-    colorClass: "border-quantum-blue/50 text-sky-300 shadow-[0_0_24px_rgb(var(--qca-blue)/0.22)]",
+    colorClass: "border-quantum-blue/50 text-quantum-blue shadow-[0_0_24px_rgb(var(--qca-blue)/0.22)]",
     pos: "top-24 right-3 sm:top-28 sm:right-5",
     delay: 0.35,
   },
@@ -56,16 +56,16 @@ const PALETTES = {
     light3: 0x007fff,
     particles: [0x32d6ff, 0x007fff, 0x8b7cff, 0x42d6aa],
   },
-  prism: {
-    core: 0x00f5d4,
-    wire: 0xff2e93,
-    ring1: 0xff2e93,
-    ring2: 0x00f5d4,
-    ring3: 0xffb800,
-    light1: 0xff2e93,
-    light2: 0x00f5d4,
-    light3: 0x3b82f6,
-    particles: [0xff2e93, 0x00f5d4, 0x3b82f6, 0x00e676, 0xffb800],
+  amber: {
+    core: 0xfbbf24,
+    wire: 0xf97316,
+    ring1: 0xfbbf24,
+    ring2: 0xf97316,
+    ring3: 0xfde68a,
+    light1: 0xfbbf24,
+    light2: 0xf97316,
+    light3: 0xfde68a,
+    particles: [0xfbbf24, 0xf97316, 0xfde68a, 0x34d399, 0xf59e0b],
   },
 };
 
@@ -78,7 +78,7 @@ export function QuantumThreeHero() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [webglOk, setWebglOk] = useState(true);
   const paletteRef = useRef<{
-    applyPalette: (t: "azure" | "prism") => void;
+    applyPalette: (t: "azure" | "amber") => void;
     pulse: () => void;
   } | null>(null);
 
@@ -237,7 +237,7 @@ export function QuantumThreeHero() {
     light3.position.set(0, -4, -3);
     scene.add(light3);
 
-    const applyPalette = (t: "azure" | "prism") => {
+    const applyPalette = (t: "azure" | "amber") => {
       const p = PALETTES[t];
       coreMat.color.setHex(p.core);
       coreMat.emissive.setHex(p.core);
@@ -258,7 +258,17 @@ export function QuantumThreeHero() {
       }
       cAttr.needsUpdate = true;
     };
-    applyPalette(themeRef.current);
+    const readDomTheme = (): "azure" | "amber" =>
+      document.documentElement.dataset.theme === "amber" ? "amber" : "azure";
+    applyPalette(readDomTheme());
+
+    const themeMo = new MutationObserver(() => {
+      applyPalette(readDomTheme());
+    });
+    themeMo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
     let pointerX = 0;
     let pointerY = 0;
@@ -341,6 +351,7 @@ export function QuantumThreeHero() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      themeMo.disconnect();
       ro.disconnect();
       container.removeEventListener("mousemove", onMove);
       container.removeEventListener("click", onClick);
@@ -369,7 +380,7 @@ export function QuantumThreeHero() {
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-      className="qca-rgb-ring relative h-[390px] w-full overflow-hidden rounded-[30px] border border-line-strong/80 bg-[radial-gradient(circle_at_50%_45%,rgb(var(--qca-blue)/0.28),rgb(var(--qca-navy-850)/0.95)_62%,rgb(var(--qca-navy-950))_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:h-[470px]"
+      className="qca-accent-ring relative h-[390px] w-full overflow-hidden rounded-[30px] border border-line-strong/80 bg-[radial-gradient(circle_at_50%_45%,rgb(var(--qca-blue)/0.24),rgb(var(--qca-navy-850)/0.95)_62%,rgb(var(--qca-navy-950))_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:h-[470px]"
     >
       <div className="qca-grid-bg pointer-events-none absolute inset-0 opacity-65" />
 

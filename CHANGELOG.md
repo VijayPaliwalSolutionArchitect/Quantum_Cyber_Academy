@@ -2,6 +2,18 @@
 
 All notable changes to **Quantum Cyber Academy** (operated by **SHIVAM ITCS**) are documented in this file.
 
+## [v5.0.0] — 2026-12-31 — Azure & Amber Dual-Theme, Stitch Canvas V2 & 3-Tier Symmetry Revamp
+**Scale:** `52 pages` · `75 API route handlers` · `100 Prisma models` · `2 themes (Azure + Amber)` · `3-tier symmetrical PageShells` · `22/22 unit tests`
+
+### Added & Changed
+- **Stitch Canvas V2 Design System (`.stitch/` & `projects/256608698036010110`):** Published `DESIGN.md` on the Stitch 2D canvas (`node_16721291201234387712`) and added iterative `.stitch/` loop specs (`DESIGN.md`, `SITE.md`, `next-prompt.md`, `metadata.json`).
+- **Official `Azure` & `Amber` Dual-Theme System:** Replaced `Prism RGB` tokens with warm obsidian/amber/copper/champagne `[data-theme="amber"]` (`#0E0A06` / `#17110B` / `#FBBF24` / `#F97316` / `#FDE68A`), added `.qca-band`, `.qca-accent-ring`, `.qca-banner-bar`, updated `ThemeSwitcher.tsx` to **Azure | Amber**, and migrated legacy `"prism"` localStorage values cleanly to `"amber"`.
+- **Live-Synced Three.js 3D Orb (`QuantumThreeHero.tsx`):** Switched secondary WebGL palette to molten **Amber Gold / Copper / Champagne** and added a `MutationObserver` on `document.documentElement[data-theme]` for instant frame-0 theme sync.
+- **3-Tier Symmetrical Page Shells (`src/components/layout/PageShells.tsx`):** Added `MajorPageShell`, `SubPageShell`, and `AdminSectionShell` and migrated `/courses`, `/today`, `/practice`, `/accommodations`, `/accessibility`, `/tutor/apply`, `/credentials/verify/[id]`, `/admin/v3`, `/admin/international`, and `/admin/editor`.
+- **Semantic Token Sweep:** Replaced hardcoded dark hex surfaces and off-theme Tailwind color classes across 22 pages/components with semantic `quantum-*` / surface variables and verified fresh 1440×900 WebGL screenshots.
+
+---
+
 ## [v4.0.0] — 2026-12-30 — Prism RGB Dual-Theme, Three.js 3D & QCA Studio Edition
 **Scale:** `52 pages` · `75 API route handlers` · `100 Prisma models` · `2 themes (Azure + Prism RGB)` · `6 custom 16:9 3D renders` · `22/22 unit tests`
 

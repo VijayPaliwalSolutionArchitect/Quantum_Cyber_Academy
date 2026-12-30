@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import type { AudienceType, CurrencyCode } from "@/lib/constants";
 
-export type QcaTheme = "azure" | "prism";
+export type QcaTheme = "azure" | "amber";
 
 interface PreferencesContextValue {
   currency: CurrencyCode;
@@ -31,6 +31,11 @@ const PreferencesContext = createContext<PreferencesContextValue>({
   hydrated: false,
 });
 
+function normalizeTheme(val: string | null): QcaTheme {
+  if (val === "amber" || val === "prism") return "amber";
+  return "azure";
+}
+
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState<CurrencyCode>("GBP");
   const [timezone, setTimezoneState] = useState<string>("Europe/London");
@@ -55,8 +60,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       if (savedAud && ["ALL", "SCHOOL", "UNIVERSITY", "PROFESSIONAL"].includes(savedAud)) {
         setAudienceState(savedAud);
       }
-      const savedTheme = localStorage.getItem("qca_theme") as QcaTheme | null;
-      const initialTheme: QcaTheme = savedTheme === "prism" ? "prism" : "azure";
+      const initialTheme = normalizeTheme(localStorage.getItem("qca_theme"));
       setThemeState(initialTheme);
       document.documentElement.dataset.theme = initialTheme;
     } catch {
@@ -96,7 +100,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   };
 
   const toggleTheme = () => {
-    setTheme(theme === "azure" ? "prism" : "azure");
+    setTheme(theme === "azure" ? "amber" : "azure");
   };
 
   return (

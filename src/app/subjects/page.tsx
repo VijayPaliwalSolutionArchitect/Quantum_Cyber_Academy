@@ -44,7 +44,7 @@ export default async function SubjectsIndexPage() {
           const cover = DIVISION_COVERS[div.slug] ?? "/images/division-ai-tech.jpg";
           return (
             <StaggerItem key={div.id}>
-              <SpotlightCard className="qca-rgb-ring flex h-full flex-col p-0" spotlightColor={`${div.accentColor}24`}>
+              <SpotlightCard className="qca-accent-ring flex h-full flex-col p-0" spotlightColor={`${div.accentColor}24`}>
                 <div className="relative h-44 w-full overflow-hidden border-b border-line/60">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img

@@ -53,7 +53,7 @@ export default async function PricingPage() {
         className="mb-8"
       />
 
-      <div className="mb-12 flex items-start gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-5 py-4 text-xs leading-relaxed text-amber-200">
+      <div className="mb-12 flex items-start gap-3 rounded-2xl border border-amber-500/35 bg-quantum-amber/10 px-5 py-4 text-xs leading-relaxed text-quantum-amber">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           <strong>Draft Pricing Notice:</strong> Prices displayed below are indicative draft figures

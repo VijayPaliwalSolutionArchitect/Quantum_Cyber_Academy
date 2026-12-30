@@ -142,7 +142,7 @@ export function SpotlightCard({
       whileHover={reduced ? undefined : { y: -4 }}
       transition={{ duration: 0.22, ease: QCA_EASE }}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-line/85 bg-[#0d192c]/85 p-6 backdrop-blur-md transition-colors duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_22px_55px_rgba(0,0,0,0.48)]",
+        "group relative overflow-hidden rounded-2xl border border-line/85 bg-navy-850/90 p-6 backdrop-blur-md transition-colors duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_22px_55px_rgba(0,0,0,0.48)]",
         className
       )}
     >

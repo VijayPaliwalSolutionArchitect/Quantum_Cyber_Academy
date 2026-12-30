@@ -106,7 +106,7 @@ export default async function MentorsPage() {
         })}
       </div>
 
-      <div className="mt-10 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-xs leading-relaxed text-amber-200">
+      <div className="mt-10 rounded-2xl border border-quantum-amber/35 bg-quantum-amber/10 px-5 py-4 text-xs leading-relaxed text-quantum-amber">
         <strong>Profile Accuracy Note:</strong> Unverified years of experience, qualifications or certifications
         are intentionally omitted until confirmed. Authentic mentor portraits and recorded introduction videos
         will replace placeholder monogram cards upon recording.

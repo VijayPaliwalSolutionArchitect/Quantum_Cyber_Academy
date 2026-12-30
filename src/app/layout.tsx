@@ -67,7 +67,7 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("qca_theme");if(t==="prism"||t==="azure"){document.documentElement.dataset.theme=t;}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("qca_theme");var n=(t==="amber"||t==="prism")?"amber":"azure";document.documentElement.dataset.theme=n;}catch(e){}`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

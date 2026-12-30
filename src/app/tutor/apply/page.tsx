@@ -1,6 +1,7 @@
 import React from "react";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SubPageShell } from "@/components/layout/PageShells";
 import { TutorApplyClient } from "@/components/tutor/TutorApplyClient";
 
 export const metadata = {
@@ -11,21 +12,20 @@ export const metadata = {
 
 export default function TutorApplyPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <div className="mb-3 flex flex-wrap gap-2">
+    <SubPageShell
+      backHref="/mentors"
+      backLabel="Back to Mentors"
+      eyebrow="Careers & Safer Recruitment"
+      narrow
+      badges={
+        <>
           <Badge tone="cyan">TUT-01 · SFG-06</Badge>
           <Badge tone="amber">Safer Recruitment Required</Badge>
-        </div>
-        <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">
-          Apply as a Quantum Cyber Academy Mentor
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
-          Our teaching capacity gates every market launch. All applicants progress through a
-          transparent safer-recruitment pipeline before booking access is enabled.
-        </p>
-      </div>
-
+        </>
+      }
+      title="Apply as a Quantum Cyber Academy Mentor"
+      description="Our teaching capacity gates every market launch. All applicants progress through a transparent safer-recruitment pipeline before booking access is enabled."
+    >
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         {[
           { step: "1", label: "Subject Proof" },
@@ -47,6 +47,6 @@ export default function TutorApplyPage() {
         Fail-closed gate (SFG-11): expired or missing background checks and safeguarding modules
         automatically block live booking eligibility.
       </p>
-    </main>
+    </SubPageShell>
   );
 }

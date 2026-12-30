@@ -17,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { MajorPageShell } from "@/components/layout/PageShells";
 import {
   AnimatedCounter,
   AnimatedProgressBar,
@@ -76,23 +77,18 @@ export default async function TodayPage() {
       : 25;
 
   return (
-    <main className="qca-shell py-12 lg:py-16">
-      {/* Header */}
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <Badge tone="cyan">UX-02 · Today Cockpit</Badge>
-            <Badge tone="green">Calm Forgiving Streak — Rest Days Included</Badge>
-          </div>
-          <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">
-            {user ? `Welcome back, ${user.fullName.split(" ")[0]}` : "Today's Learning Cockpit"}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
-            One quiet view for your next live session, 10-minute review queue, adaptive practice,
-            and accessibility preferences — zero addictive streak pressure.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+    <MajorPageShell
+      eyebrow="Daily Learner Cockpit"
+      badges={
+        <>
+          <Badge tone="cyan">UX-02 · Today Cockpit</Badge>
+          <Badge tone="green">Calm Forgiving Streak — Rest Days Included</Badge>
+        </>
+      }
+      title={user ? `Welcome back, ${user.fullName.split(" ")[0]}` : "Today's Learning Cockpit"}
+      description="One quiet view for your next live session, 10-minute review queue, adaptive practice, and accessibility preferences — zero addictive streak pressure."
+      actions={
+        <>
           <Link href="/practice" className={buttonClasses("primary", "md")}>
             Start Adaptive Practice
             <ArrowRight className="h-4 w-4" />
@@ -101,8 +97,9 @@ export default async function TodayPage() {
             <Accessibility className="h-4 w-4" />
             Accommodations
           </Link>
-        </div>
-      </div>
+        </>
+      }
+    >
 
       {/* Top 4 KPI cards */}
       <StaggerGroup className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -307,6 +304,6 @@ export default async function TodayPage() {
           )}
         </section>
       </div>
-    </main>
+    </MajorPageShell>
   );
 }

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { SectionHeading } from "@/components/motion/MotionPrimitives";
+import { AdminSectionShell } from "@/components/layout/PageShells";
 import { InternationalOpsClient } from "@/components/admin/InternationalOpsClient";
 
 export const dynamic = "force-dynamic";
@@ -31,17 +31,17 @@ export default async function InternationalAdminPage() {
   const mentorMap = new Map(mentors.map((m) => [m.id, m.displayName]));
 
   return (
-    <main className="qca-shell py-12 lg:py-16">
-      <SectionHeading
-        eyebrow="v2.0 International Ops"
-        title={
-          <>
-            Markets, Tax, Compliance &amp; <span className="qca-gradient-text">Kill-Switches.</span>
-          </>
-        }
-        description="Manage phased P0→P4 market activation, VAT/GST opinion gates, FX margins, background checks and feature flags."
-        className="mb-8"
-      />
+    <AdminSectionShell
+      backHref="/admin"
+      backLabel="Back to QCA Studio Dashboard"
+      eyebrow="QCA Studio · v2.0 International Ops"
+      title={
+        <>
+          Markets, Tax, Compliance &amp; <span className="qca-gradient-text">Kill-Switches.</span>
+        </>
+      }
+      description="Manage phased P0→P4 market activation, VAT/GST opinion gates, FX margins, background checks and feature flags."
+    >
       <InternationalOpsClient
         markets={markets}
         taxRules={taxRules}
@@ -65,6 +65,6 @@ export default async function InternationalAdminPage() {
         retentions={retentions}
         aiCount={aiCount}
       />
-    </main>
+    </AdminSectionShell>
   );
 }

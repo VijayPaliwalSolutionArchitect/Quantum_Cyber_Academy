@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Accessibility, CheckCircle2, Keyboard, Mail, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SubPageShell } from "@/components/layout/PageShells";
 
 export const metadata = {
   title: "Accessibility Statement (WCAG 2.2 AA) | Quantum Cyber Academy",
@@ -11,37 +12,34 @@ export const metadata = {
 
 export default function AccessibilityPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <div className="mb-3 flex flex-wrap gap-2">
+    <SubPageShell
+      backHref="/"
+      backLabel="Back to Homepage"
+      eyebrow="Standards & Inclusion"
+      narrow
+      badges={
+        <>
           <Badge tone="cyan">DSN-08 · LGL-07</Badge>
           <Badge tone="amber">Independent Assistive-Tech Audit Pending</Badge>
-        </div>
-        <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">
-          Accessibility Statement
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-          Quantum Cyber Academy (operated by <strong className="text-ink">SHIVAM ITCS</strong>) is
-          designed toward <strong className="text-ink">WCAG 2.2 Level AA</strong>, aligned with the
-          EU European Accessibility Act (EAA / EN 301 549), UK Equality Act 2010, and US Section 508
-          / ADA expectations.
-        </p>
-      </div>
-
+        </>
+      }
+      title="Accessibility Statement"
+      description="Quantum Cyber Academy (operated by SHIVAM ITCS) is designed toward WCAG 2.2 Level AA, aligned with the EU European Accessibility Act (EAA / EN 301 549), UK Equality Act 2010, and US Section 508 / ADA expectations."
+    >
       <div className="grid gap-6 sm:grid-cols-2">
         <section className="qca-card p-6">
           <div className="mb-3 flex items-center gap-2 text-ink">
             <Accessibility className="h-5 w-5 text-quantum-cyan" />
-            <h2 className="font-display text-lg font-semibold">Reader+ &amp; Contrast Modes</h2>
+            <h2 className="font-display text-lg font-semibold">Themes &amp; Reader+ Modes</h2>
           </div>
           <ul className="space-y-2 text-sm text-ink-secondary">
             <li className="flex gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-quantum-green" />
-              Three viewing modes: Quantum Dark, Warm Paper, and High Contrast (black/white/cyan).
+              Symmetrical Dual Themes (Azure &amp; Amber) plus Warm Paper and High Contrast study modes.
             </li>
             <li className="flex gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-quantum-green" />
-              Reduced-motion support across Framer Motion primitives and hero canvas animations.
+              Global reduced-motion support across Framer Motion primitives and Three.js 3D hero.
             </li>
             <li className="flex gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-quantum-green" />
@@ -72,7 +70,7 @@ export default function AccessibilityPage() {
             </li>
             <li className="flex gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-quantum-green" />
-              Visible cyan focus rings with offset across interactive controls.
+              Visible theme-synced focus rings with offset across all interactive controls.
             </li>
           </ul>
         </section>
@@ -118,6 +116,6 @@ export default function AccessibilityPage() {
           . We aim to acknowledge accessibility feedback within 3 working days.
         </p>
       </section>
-    </main>
+    </SubPageShell>
   );
 }

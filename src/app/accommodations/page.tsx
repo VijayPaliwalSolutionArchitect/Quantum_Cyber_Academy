@@ -1,9 +1,8 @@
 import React from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
+import { SubPageShell } from "@/components/layout/PageShells";
 import { AccommodationsClient } from "@/components/accommodations/AccommodationsClient";
 
 export const dynamic = "force-dynamic";
@@ -21,29 +20,20 @@ export default async function AccommodationsPage() {
     : null;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <Link
-        href="/today"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-quantum-cyan"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to Today Cockpit
-      </Link>
-
-      <div className="mb-8">
-        <div className="mb-3 flex flex-wrap gap-2">
+    <SubPageShell
+      backHref="/today"
+      backLabel="Back to Today Cockpit"
+      eyebrow="Learner Accessibility"
+      narrow
+      badges={
+        <>
           <Badge tone="cyan">EDU-07 · CUR-11</Badge>
           <Badge tone="amber">Consent-Gated Data</Badge>
-        </div>
-        <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">
-          Access Arrangements &amp; Accommodations
-        </h1>
-        <p className="mt-2 text-sm text-ink-secondary">
-          Your accommodation settings are stored privately with explicit consent and never shared
-          outside your learning workspace without permission.
-        </p>
-      </div>
-
+        </>
+      }
+      title="Access Arrangements & Accommodations"
+      description="Your accommodation settings are stored privately with explicit consent and never shared outside your learning workspace without permission."
+    >
       <AccommodationsClient
         isSignedIn={Boolean(user)}
         initialPlan={{
@@ -54,6 +44,6 @@ export default async function AccommodationsPage() {
           notes: plan?.notes ?? "",
         }}
       />
-    </main>
+    </SubPageShell>
   );
 }

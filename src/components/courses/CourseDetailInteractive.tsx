@@ -103,7 +103,7 @@ export function CurriculumAccordion({ modules }: { modules: ModuleItem[] }) {
                         </div>
                       ))}
                       {mod.quizCount > 0 && (
-                        <div className="flex items-center gap-2.5 bg-navy-900/50 px-5 py-3 text-xs text-violet-300">
+                        <div className="flex items-center gap-2.5 bg-navy-900/50 px-5 py-3 text-xs text-quantum-violet">
                           <FileQuestion className="h-4 w-4" />
                           Includes auto-graded module check quiz
                         </div>

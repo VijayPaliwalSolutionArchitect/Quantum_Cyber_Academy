@@ -63,7 +63,7 @@ const AUDIENCE_TABS = [
     label: "Working Professionals",
     age: "Engineers, Leaders & Career Builders",
     icon: Briefcase,
-    color: "text-violet-300 border-quantum-violet/40 bg-quantum-violet/10",
+    color: "text-quantum-violet border-quantum-violet/40 bg-quantum-violet/10",
     headline: "Move beyond prompt tips to production AI & software systems.",
     points: [
       "Flagship AI Engineer programme: LLMs, RAG, AI agents & security",
@@ -197,7 +197,7 @@ export function FaqAccordion({
           <div
             key={item.question}
             className={`overflow-hidden rounded-2xl border transition-colors ${
-              isOpen ? "border-quantum-cyan/45 bg-[#0e1c31]" : "border-line bg-navy-850/70 hover:border-line-strong"
+              isOpen ? "border-quantum-cyan/45 bg-navy-800" : "border-line bg-navy-850/70 hover:border-line-strong"
             }`}
           >
             <button
@@ -272,7 +272,7 @@ export function MentorScriptButton({
               exit={{ opacity: 0, scale: 0.95, y: 8 }}
               transition={{ duration: 0.22, ease: QCA_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl rounded-3xl border border-line-strong bg-[#0c182a] p-7 shadow-panel"
+              className="w-full max-w-xl rounded-3xl border border-line-strong bg-navy-900 p-7 shadow-panel"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

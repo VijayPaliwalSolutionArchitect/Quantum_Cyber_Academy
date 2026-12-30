@@ -3,7 +3,7 @@ import { SITE } from "@/lib/constants";
 
 export function SiteFooter() {
   return (
-    <footer className="relative mt-20 border-t border-line/80 bg-[#050c17]/95">
+    <footer className="relative mt-20 border-t border-line/80 bg-navy-950/95">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-cyan/40 to-transparent" />
       <div className="qca-shell py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">

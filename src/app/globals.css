@@ -4,7 +4,7 @@
 
 @layer base {
   /* ============================================================
-     THEME 1: AZURE (Default — Crisp Cyan / Cobalt / Violet)
+     THEME 1: AZURE (Default — Deep Navy / Cyan / Cobalt / Violet)
      ============================================================ */
   :root,
   [data-theme="azure"] {
@@ -31,55 +31,59 @@
     --qca-ink-muted: 156 171 192;
     --qca-ink-faint: 109 126 150;
 
-    --qca-card-bg: rgba(13, 25, 44, 0.86);
-    --qca-header-bg: rgba(7, 17, 31, 0.80);
-    --qca-header-scrolled: rgba(5, 13, 26, 0.94);
+    --qca-card-bg: rgba(11, 22, 40, 0.88);
+    --qca-band-bg: rgba(4, 9, 20, 0.62);
+    --qca-header-bg: rgba(7, 17, 31, 0.82);
+    --qca-header-scrolled: rgba(4, 9, 20, 0.94);
+    --qca-banner-bg: linear-gradient(90deg, rgba(11, 34, 61, 0.95) 0%, rgba(19, 29, 64, 0.95) 50%, rgba(11, 34, 61, 0.95) 100%);
     --qca-cta-ink: #04121b;
-    --qca-bg-glow-1: rgba(0, 127, 255, 0.22);
+    --qca-bg-glow-1: rgba(0, 127, 255, 0.20);
     --qca-bg-glow-2: rgba(139, 124, 255, 0.13);
     --qca-bg-glow-3: rgba(50, 214, 255, 0.09);
     --qca-scroll-gradient: linear-gradient(90deg, #32d6ff 0%, #007fff 50%, #8b7cff 100%);
-    --qca-shimmer-gradient: linear-gradient(95deg, #f0fbff 0%, #5ce1ff 28%, #a79bff 58%, #32d6ff 82%, #f0fbff 100%);
-    --qca-feature-bg: linear-gradient(135deg, rgba(15, 37, 63, 0.95) 0%, rgba(17, 29, 54, 0.95) 52%, rgba(22, 26, 57, 0.95) 100%);
+    --qca-shimmer-gradient: linear-gradient(95deg, #f0fbff 0%, #5ce1ff 30%, #a79bff 62%, #32d6ff 85%, #f0fbff 100%);
+    --qca-feature-bg: linear-gradient(135deg, rgba(16, 30, 48, 0.96) 0%, rgba(11, 22, 40, 0.96) 55%, rgba(20, 24, 52, 0.96) 100%);
   }
 
   /* ============================================================
-     THEME 2: PRISM RGB (Vibrant Multi-Color RGB Spectrum)
+     THEME 2: AMBER (Warm Obsidian / Amber Gold / Copper / Champagne)
      ============================================================ */
-  [data-theme="prism"] {
-    --qca-navy-950: 4 4 10;
-    --qca-navy-900: 7 7 18;
-    --qca-navy-850: 14 14 34;
-    --qca-navy-800: 21 21 48;
-    --qca-navy-750: 27 27 62;
-    --qca-navy-700: 36 36 80;
+  [data-theme="amber"] {
+    --qca-navy-950: 8 6 4;
+    --qca-navy-900: 14 10 6;
+    --qca-navy-850: 23 17 11;
+    --qca-navy-800: 33 24 15;
+    --qca-navy-750: 43 32 20;
+    --qca-navy-700: 56 42 26;
 
-    --qca-line: 54 46 98;
-    --qca-line-subtle: 36 30 68;
-    --qca-line-strong: 88 72 152;
+    --qca-line: 69 52 32;
+    --qca-line-subtle: 48 36 22;
+    --qca-line-strong: 107 79 44;
 
-    --qca-blue: 59 130 246;
-    --qca-cyan: 0 245 212;
-    --qca-violet: 255 46 147;
-    --qca-amber: 255 184 0;
-    --qca-green: 0 230 118;
-    --qca-rose: 255 77 109;
+    --qca-blue: 249 115 22;
+    --qca-cyan: 251 191 36;
+    --qca-violet: 253 230 138;
+    --qca-amber: 252 211 77;
+    --qca-green: 52 211 153;
+    --qca-rose: 251 113 133;
 
-    --qca-ink: 248 249 255;
-    --qca-ink-secondary: 207 212 238;
-    --qca-ink-muted: 163 169 204;
-    --qca-ink-faint: 115 123 163;
+    --qca-ink: 250 246 239;
+    --qca-ink-secondary: 227 217 201;
+    --qca-ink-muted: 185 171 150;
+    --qca-ink-faint: 138 124 104;
 
-    --qca-card-bg: rgba(14, 14, 34, 0.88);
-    --qca-header-bg: rgba(7, 7, 18, 0.82);
-    --qca-header-scrolled: rgba(5, 5, 14, 0.95);
-    --qca-cta-ink: #041413;
-    --qca-bg-glow-1: rgba(255, 46, 147, 0.18);
-    --qca-bg-glow-2: rgba(0, 245, 212, 0.14);
-    --qca-bg-glow-3: rgba(59, 130, 246, 0.15);
-    --qca-scroll-gradient: linear-gradient(90deg, #ff2e93 0%, #ffb800 26%, #00e676 52%, #00f5d4 76%, #3b82f6 100%);
-    --qca-shimmer-gradient: linear-gradient(95deg, #00f5d4 0%, #3b82f6 25%, #ff2e93 52%, #ffb800 76%, #00e676 100%);
-    --qca-feature-bg: linear-gradient(135deg, rgba(28, 12, 42, 0.95) 0%, rgba(12, 20, 48, 0.95) 52%, rgba(9, 34, 42, 0.95) 100%);
+    --qca-card-bg: rgba(23, 17, 11, 0.90);
+    --qca-band-bg: rgba(8, 6, 4, 0.65);
+    --qca-header-bg: rgba(14, 10, 6, 0.84);
+    --qca-header-scrolled: rgba(8, 6, 4, 0.95);
+    --qca-banner-bg: linear-gradient(90deg, rgba(42, 26, 12, 0.96) 0%, rgba(58, 32, 12, 0.96) 50%, rgba(42, 26, 12, 0.96) 100%);
+    --qca-cta-ink: #1a1004;
+    --qca-bg-glow-1: rgba(251, 191, 36, 0.16);
+    --qca-bg-glow-2: rgba(249, 115, 22, 0.13);
+    --qca-bg-glow-3: rgba(253, 230, 138, 0.08);
+    --qca-scroll-gradient: linear-gradient(90deg, #fde68a 0%, #fbbf24 50%, #f97316 100%);
+    --qca-shimmer-gradient: linear-gradient(95deg, #fffbeb 0%, #fbbf24 32%, #f97316 64%, #fde68a 86%, #fffbeb 100%);
+    --qca-feature-bg: linear-gradient(135deg, rgba(35, 25, 14, 0.96) 0%, rgba(23, 17, 11, 0.96) 55%, rgba(44, 24, 12, 0.96) 100%);
   }
 
   html {
@@ -98,7 +102,7 @@
 
   ::selection {
     background: rgb(var(--qca-cyan) / 0.28);
-    color: #f8f9ff;
+    color: rgb(var(--qca-ink));
   }
 
   :focus-visible {
@@ -106,7 +110,6 @@
     outline-offset: 2px;
   }
 
-  /* Custom refined dark scrollbar */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -129,6 +132,11 @@
     @apply mx-auto w-full max-w-[1260px] px-5 sm:px-7;
   }
 
+  .qca-band {
+    @apply border-y border-line-subtle py-16 lg:py-24;
+    background: var(--qca-band-bg);
+  }
+
   .qca-grid-bg {
     background-image:
       linear-gradient(to right, rgb(var(--qca-cyan) / 0.055) 1px, transparent 1px),
@@ -136,7 +144,7 @@
     background-size: 56px 56px;
   }
 
-  /* Division Signature Motifs */
+  /* Division Signature Motifs (fully theme-aware) */
   .qca-motif-neural {
     background-image:
       radial-gradient(rgb(var(--qca-cyan) / 0.16) 1px, transparent 1px),
@@ -156,40 +164,16 @@
   }
 
   .qca-card {
-    @apply relative overflow-hidden rounded-2xl border border-line/80 p-6 backdrop-blur-md transition-all duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_18px_50px_rgba(0,0,0,0.48)];
+    @apply relative overflow-hidden rounded-2xl border border-line/85 p-6 backdrop-blur-md transition-all duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_18px_50px_rgba(0,0,0,0.48)];
     background: var(--qca-card-bg);
   }
 
-  [data-theme="prism"] .qca-card:hover {
-    border-color: rgba(0, 245, 212, 0.52);
-    box-shadow:
-      0 18px 46px rgba(0, 0, 0, 0.55),
-      0 0 28px rgba(255, 46, 147, 0.14),
-      0 0 18px rgba(0, 245, 212, 0.12);
-  }
-
-  /* Optional animated RGB border ring for Prism hero & featured cards */
-  .qca-rgb-ring {
-    position: relative;
-  }
-  [data-theme="prism"] .qca-rgb-ring::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(125deg, #ff2e93, #ffb800, #00e676, #00f5d4, #3b82f6, #ff2e93);
-    background-size: 300% 300%;
-    animation: qca-rgb-shift 7s linear infinite;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 2;
+  .qca-accent-ring {
+    @apply transition-all duration-300 hover:border-quantum-cyan/55 hover:shadow-[0_0_28px_rgb(var(--qca-cyan)/0.14),0_18px_46px_rgba(0,0,0,0.45)];
   }
 
   .qca-glass {
-    @apply rounded-2xl border border-white/10 backdrop-blur-xl;
+    @apply rounded-2xl border border-line/80 backdrop-blur-xl;
     background: var(--qca-card-bg);
   }
 
@@ -209,7 +193,7 @@
   }
 
   .qca-gradient-amber {
-    @apply bg-gradient-to-r from-[#fff3d6] via-[#ffbd59] to-[#ff8e72] bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-[#fff3d6] via-[#fbbf24] to-[#f97316] bg-clip-text text-transparent;
   }
 
   .qca-input {
@@ -225,12 +209,14 @@
   }
 }
 
-/* Scroll progress bar tracks theme gradient */
 .qca-scroll-bar {
   background: var(--qca-scroll-gradient);
 }
 
-/* Smooth infinite marquee & shimmer keyframes (compositor-only) */
+.qca-banner-bar {
+  background: var(--qca-banner-bg);
+}
+
 @keyframes qca-marquee-scroll {
   from {
     transform: translate3d(0, 0, 0);
@@ -241,18 +227,6 @@
 }
 
 @keyframes qca-shimmer-slide {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes qca-rgb-shift {
   0% {
     background-position: 0% 50%;
   }
@@ -283,13 +257,12 @@
     scroll-behavior: auto;
   }
   .qca-marquee-track,
-  .qca-shimmer-text,
-  [data-theme="prism"] .qca-rgb-ring::before {
+  .qca-shimmer-text {
     animation: none !important;
   }
 }
 
-/* Subtle dark-mode Markdown + KaTeX typography */
+/* Dark-mode Markdown + KaTeX typography (theme-aware) */
 .qca-prose {
   @apply text-[15px] leading-relaxed text-ink-secondary;
 }
@@ -318,10 +291,10 @@
   @apply rounded-md bg-navy-800 px-1.5 py-0.5 font-mono text-[13px] text-quantum-cyan;
 }
 .qca-prose pre {
-  @apply my-5 overflow-x-auto rounded-2xl border border-line bg-[#060d18] p-4;
+  @apply my-5 overflow-x-auto rounded-2xl border border-line bg-navy-950 p-4;
 }
 .qca-prose pre code {
-  @apply bg-transparent p-0 text-[13px] leading-relaxed text-[#dbeafe];
+  @apply bg-transparent p-0 text-[13px] leading-relaxed text-ink-secondary;
 }
 .qca-prose a {
   @apply text-quantum-cyan underline decoration-quantum-cyan/40 underline-offset-4 hover:decoration-quantum-cyan;
@@ -339,7 +312,7 @@
   @apply border-b border-line/60 px-4 py-2.5;
 }
 
-/* Reader Modes for Long-Form Study (Dark / Soft Paper Light / High Contrast WCAG 2.2 AA) */
+/* Reader Modes for Long-Form Study (Theme / Warm Paper / High Contrast WCAG 2.2 AA) */
 [data-reader-theme="paper"] {
   background: #f6f3eb !important;
   color: #1f2937 !important;

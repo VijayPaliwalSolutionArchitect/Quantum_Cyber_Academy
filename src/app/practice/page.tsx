@@ -1,10 +1,9 @@
 import React from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { hasSkillGraphCycle } from "@/lib/mastery";
 import { safeJsonParse } from "@/lib/utils";
+import { SubPageShell } from "@/components/layout/PageShells";
 import { AdaptivePracticeClient } from "@/components/practice/AdaptivePracticeClient";
 
 export const dynamic = "force-dynamic";
@@ -31,26 +30,17 @@ export default async function PracticePage() {
   const nodeTitleMap = new Map(nodes.map((n) => [n.code, n.title]));
 
   return (
-    <main className="qca-shell py-12 lg:py-16">
-      <div className="mb-8">
-        <Link
-          href="/today"
-          className="mb-4 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-quantum-cyan"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Today Cockpit
-        </Link>
-        <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">
+    <SubPageShell
+      backHref="/today"
+      backLabel="Back to Today Cockpit"
+      eyebrow="Adaptive Learning Engine"
+      title={
+        <>
           Adaptive Practice &amp; <span className="qca-gradient-text">Skill Graph</span>
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm text-ink-secondary">
-          Practise across MCQ, multi-select, numeric (tolerance-checked), and fill-blank items.
-          Graded items are verified server-side, hint ladders scaffold thinking before revealing
-          worked steps, and signed-in learners automatically update their Bayesian Knowledge Tracing
-          (BKT) mastery profile.
-        </p>
-      </div>
-
+        </>
+      }
+      description="Practise across MCQ, multi-select, numeric (tolerance-checked), and fill-blank items. Graded items are verified server-side, hint ladders scaffold thinking before revealing worked steps, and signed-in learners automatically update their Bayesian Knowledge Tracing (BKT) mastery profile."
+    >
       <AdaptivePracticeClient
         initialItems={items.map((i) => ({
           id: i.id,
@@ -78,6 +68,6 @@ export default async function PracticePage() {
         acyclic={!hasSkillGraphCycle(edges)}
         isSignedIn={Boolean(user)}
       />
-    </main>
+    </SubPageShell>
   );
 }
