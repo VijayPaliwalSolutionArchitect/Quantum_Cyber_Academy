@@ -25,7 +25,8 @@ import { safeJsonParse } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/ui/PriceDisplay";
-import { QuantumHeroCanvas } from "@/components/motion/QuantumHeroCanvas";
+import { QuantumThreeHero } from "@/components/motion/QuantumThreeHero";
+import { DIVISION_COVERS, METHOD_COVERS, getCourseCover } from "@/lib/courseImages";
 import {
   AnimatedCounter,
   AuroraBackdrop,
@@ -228,7 +229,7 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <QuantumHeroCanvas />
+              <QuantumThreeHero />
             </div>
           </div>
         </div>
@@ -300,39 +301,51 @@ export default async function HomePage() {
             const Icon = DIVISION_ICONS[div.icon] ?? Layers;
             const subjCount = div._count.subjects;
             const crsCount = div._count.courses;
+            const cover = DIVISION_COVERS[div.slug] ?? "/images/division-ai-tech.jpg";
             return (
               <StaggerItem key={div.id}>
                 <Link href={`/subjects/${div.slug}`} className="block h-full">
                   <TiltCard
-                    className="flex h-full flex-col rounded-2xl border border-line/85 bg-[#0d192c]/85 p-7 backdrop-blur-md transition-colors duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_22px_55px_rgba(0,0,0,0.48)]"
+                    className="qca-rgb-ring flex h-full flex-col overflow-hidden rounded-2xl border border-line/85 bg-navy-850/90 backdrop-blur-md transition-colors duration-300 hover:border-quantum-cyan/45 hover:shadow-[0_22px_55px_rgba(0,0,0,0.48)]"
                     spotlightColor={`${div.accentColor}26`}
                   >
-                    <div
-                      className="mb-6 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 transition-transform duration-300 group-hover:scale-110"
-                      style={{
-                        backgroundColor: `${div.accentColor}1c`,
-                        color: div.accentColor,
-                      }}
-                    >
-                      <Icon className="h-6 w-6" />
+                    <div className="relative h-44 w-full overflow-hidden border-b border-line/60">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cover}
+                        alt={`${div.name} visual cover`}
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/35 to-transparent" />
+                      <div
+                        className="absolute bottom-3 left-5 grid h-11 w-11 place-items-center rounded-xl border border-white/15 backdrop-blur-md"
+                        style={{
+                          backgroundColor: `${div.accentColor}2e`,
+                          color: div.accentColor,
+                        }}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
                     </div>
-                    <Badge tone="neutral" className="mb-3 w-fit">
-                      {div.shortName}
-                    </Badge>
-                    <h3 className="font-display text-2xl font-bold text-ink transition group-hover:text-quantum-cyan">
-                      {div.name}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
-                      {div.description}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs">
-                      <span className="text-ink-secondary">
-                        {subjCount} {subjCount === 1 ? "subject" : "subjects"} · {crsCount}{" "}
-                        {crsCount === 1 ? "course" : "courses"}
-                      </span>
-                      <span className="font-semibold text-quantum-cyan transition group-hover:translate-x-1">
-                        Explore →
-                      </span>
+                    <div className="flex flex-1 flex-col p-6">
+                      <Badge tone="neutral" className="mb-3 w-fit">
+                        {div.shortName}
+                      </Badge>
+                      <h3 className="font-display text-2xl font-bold text-ink transition group-hover:text-quantum-cyan">
+                        {div.name}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
+                        {div.description}
+                      </p>
+                      <div className="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs">
+                        <span className="text-ink-secondary">
+                          {subjCount} {subjCount === 1 ? "subject" : "subjects"} · {crsCount}{" "}
+                          {crsCount === 1 ? "course" : "courses"}
+                        </span>
+                        <span className="font-semibold text-quantum-cyan transition group-hover:translate-x-1">
+                          Explore →
+                        </span>
+                      </div>
                     </div>
                   </TiltCard>
                 </Link>
@@ -375,53 +388,70 @@ export default async function HomePage() {
           <StaggerGroup className="grid gap-6 lg:grid-cols-3">
             {flagships.map((course) => {
               const outcomes = safeJsonParse<string[]>(course.learningOutcomes, []).slice(0, 3);
+              const cover = getCourseCover({
+                code: course.code,
+                slug: course.slug,
+                title: course.title,
+                divisionSlug: course.division.slug,
+              });
               return (
                 <StaggerItem key={course.id}>
-                  <SpotlightCard className="flex h-full flex-col p-7" spotlightColor="rgba(50,214,255,0.20)">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge tone="cyan">
-                        <Sparkles className="h-3 w-3" />
-                        Flagship
-                      </Badge>
-                      <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
-                        <Clock className="h-3.5 w-3.5 text-quantum-cyan" />
-                        {course.durationLabel}
-                      </span>
+                  <SpotlightCard className="qca-rgb-ring flex h-full flex-col p-0" spotlightColor="rgb(var(--qca-cyan) / 0.20)">
+                    <div className="relative h-44 w-full overflow-hidden border-b border-line/60">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cover}
+                        alt={`${course.title} preview artwork`}
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/30 to-transparent" />
+                      <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
+                        <Badge tone="cyan" className="backdrop-blur-md">
+                          <Sparkles className="h-3 w-3" />
+                          Flagship
+                        </Badge>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-navy-950/75 px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary backdrop-blur-md">
+                          <Clock className="h-3 w-3 text-quantum-cyan" />
+                          {course.durationLabel}
+                        </span>
+                      </div>
                     </div>
 
-                    <h3 className="mt-5 font-display text-xl font-extrabold leading-snug text-ink">
-                      {course.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
-                      {course.subtitle}
-                    </p>
+                    <div className="flex flex-1 flex-col p-6">
+                      <h3 className="font-display text-xl font-extrabold leading-snug text-ink">
+                        {course.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
+                        {course.subtitle}
+                      </p>
 
-                    <ul className="mt-5 space-y-2.5 border-t border-line/70 pt-5">
-                      {outcomes.map((out) => (
-                        <li key={out} className="flex items-start gap-2 text-xs leading-relaxed text-ink-secondary">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-quantum-green" />
-                          <span>{out}</span>
-                        </li>
-                      ))}
-                    </ul>
+                      <ul className="mt-5 space-y-2.5 border-t border-line/70 pt-5">
+                        {outcomes.map((out) => (
+                          <li key={out} className="flex items-start gap-2 text-xs leading-relaxed text-ink-secondary">
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-quantum-green" />
+                            <span>{out}</span>
+                          </li>
+                        ))}
+                      </ul>
 
-                    <div className="mt-auto pt-6">
-                      <div className="mb-4 flex items-baseline justify-between">
-                        <PriceDisplay
-                          priceGbp={course.priceGbp}
-                          priceUsd={course.priceUsd}
-                          priceAud={course.priceAud}
-                          className="font-display text-2xl font-extrabold text-ink"
-                        />
-                        <span className="text-[11px] text-ink-faint">Draft fee</span>
+                      <div className="mt-auto pt-6">
+                        <div className="mb-4 flex items-baseline justify-between">
+                          <PriceDisplay
+                            priceGbp={course.priceGbp}
+                            priceUsd={course.priceUsd}
+                            priceAud={course.priceAud}
+                            className="font-display text-2xl font-extrabold text-ink"
+                          />
+                          <span className="text-[11px] text-ink-faint">Draft fee</span>
+                        </div>
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          className={buttonClasses("primary", "md", "w-full")}
+                        >
+                          Explore Programme
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
                       </div>
-                      <Link
-                        href={`/courses/${course.slug}`}
-                        className={buttonClasses("primary", "md", "w-full")}
-                      >
-                        Explore Programme
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
                     </div>
                   </SpotlightCard>
                 </StaggerItem>
@@ -446,6 +476,7 @@ export default async function HomePage() {
               badge: "SELF-PACED",
               tone: "cyan" as const,
               title: "Recorded Courses",
+              image: METHOD_COVERS.recorded,
               desc: "Learn on your schedule with structured modules, worked notes, code, LaTeX maths, downloadable worksheets and quizzes.",
               bullets: ["Pause, rewind & resume anywhere", "Auto-graded module checks", "Completion certificates"],
               href: "/courses",
@@ -455,6 +486,7 @@ export default async function HomePage() {
               badge: "PRIVATE · 1-ON-1",
               tone: "amber" as const,
               title: "Personal Mentoring",
+              image: METHOD_COVERS.live,
               desc: "Focused one-to-one sessions tailored around your goals, weak areas, projects or upcoming school/university exams.",
               bullets: ["Timezone-aware booking", "Architecture & code reviews", "Post-session action feedback"],
               href: "/live-tuition",
@@ -464,6 +496,7 @@ export default async function HomePage() {
               badge: "SMALL GROUP",
               tone: "violet" as const,
               title: "Guided Cohorts",
+              image: METHOD_COVERS.quantum,
               desc: "Structured weekly cohorts with capped seats, peer discussion, live walkthroughs and clear start/end schedules.",
               bullets: ["Limited participant capacity", "Collaborative problem solving", "Live Q&A with mentors"],
               href: "/live-tuition#cohorts",
@@ -471,26 +504,37 @@ export default async function HomePage() {
             },
           ].map((mode) => (
             <StaggerItem key={mode.title}>
-              <SpotlightCard className="flex h-full flex-col p-7">
-                <Badge tone={mode.tone} className="mb-4 w-fit">
-                  {mode.badge}
-                </Badge>
-                <h3 className="font-display text-2xl font-bold text-ink">{mode.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{mode.desc}</p>
-                <ul className="mt-5 space-y-2 border-t border-line/70 pt-5 text-sm text-ink-secondary">
-                  {mode.bullets.map((b) => (
-                    <li key={b} className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-quantum-cyan" />
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={mode.href}
-                  className="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-semibold text-quantum-cyan hover:underline"
-                >
-                  {mode.cta} →
-                </Link>
+              <SpotlightCard className="flex h-full flex-col p-0">
+                <div className="relative h-40 w-full overflow-hidden border-b border-line/60">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={mode.image}
+                    alt={mode.title}
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/35 to-transparent" />
+                  <Badge tone={mode.tone} className="absolute bottom-3 left-5 w-fit backdrop-blur-md">
+                    {mode.badge}
+                  </Badge>
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="font-display text-2xl font-bold text-ink">{mode.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{mode.desc}</p>
+                  <ul className="mt-5 space-y-2 border-t border-line/70 pt-5 text-sm text-ink-secondary">
+                    {mode.bullets.map((b) => (
+                      <li key={b} className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-quantum-cyan" />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={mode.href}
+                    className="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-semibold text-quantum-cyan hover:underline"
+                  >
+                    {mode.cta} →
+                  </Link>
+                </div>
               </SpotlightCard>
             </StaggerItem>
           ))}

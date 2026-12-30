@@ -9,6 +9,7 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { type CurrencyCode } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { buttonClasses } from "@/components/ui/button";
+import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
 
 const NAV_LINKS = [
   { href: "/subjects", label: "Explore" },
@@ -96,12 +97,15 @@ export function SiteHeader({
         className={cn(
           "border-b transition-all duration-300",
           scrolled
-            ? "border-line-strong/80 bg-[#050d1a]/92 shadow-[0_10px_36px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
-            : "border-line-subtle/90 bg-[#07111F]/78 backdrop-blur-xl"
+            ? "border-line-strong/80 shadow-[0_10px_36px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
+            : "border-line-subtle/90 backdrop-blur-xl"
         )}
+        style={{
+          backgroundColor: scrolled ? "var(--qca-header-scrolled)" : "var(--qca-header-bg)",
+        }}
       >
-        <div className="qca-shell flex h-[72px] items-center justify-between gap-4">
-          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+        <div className="qca-shell flex h-[72px] items-center justify-between gap-2.5 lg:gap-3">
+          <Link href="/" className="group flex shrink-0 items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/logo.png"
@@ -118,7 +122,7 @@ export function SiteHeader({
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden shrink-0 items-center gap-0.5 lg:flex">
             {NAV_LINKS.map((item) => {
               const active =
                 pathname === item.href ||
@@ -128,7 +132,7 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative rounded-lg px-3 py-2 text-[13px] font-medium transition",
+                    "relative whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium transition",
                     active ? "text-quantum-cyan" : "text-ink-secondary hover:text-ink"
                   )}
                 >
@@ -144,7 +148,10 @@ export function SiteHeader({
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden sm:block">
+              <ThemeSwitcher compact />
+            </div>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("qca:open-search"))}
@@ -196,7 +203,7 @@ export function SiteHeader({
             ) : (
               <Link
                 href="/login"
-                className={buttonClasses("ghost", "sm", "hidden md:inline-flex")}
+                className={buttonClasses("ghost", "sm", "hidden whitespace-nowrap md:inline-flex")}
               >
                 Sign In
               </Link>
@@ -204,9 +211,9 @@ export function SiteHeader({
 
             <Link
               href="/courses"
-              className={buttonClasses("primary", "sm", "hidden sm:inline-flex")}
+              className={buttonClasses("primary", "sm", "hidden whitespace-nowrap sm:inline-flex")}
             >
-              Explore Courses
+              Courses
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
 
@@ -256,7 +263,8 @@ export function SiteHeader({
               >
                 Our Philosophy
               </Link>
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                <ThemeSwitcher compact />
                 <select
                   aria-label="Select currency"
                   value={currency}

@@ -2,6 +2,18 @@
 
 All notable changes to **Quantum Cyber Academy** (operated by **SHIVAM ITCS**) are documented in this file.
 
+## [v4.0.0] — 2026-12-30 — Prism RGB Dual-Theme, Three.js 3D & QCA Studio Edition
+**Scale:** `52 pages` · `75 API route handlers` · `100 Prisma models` · `2 themes (Azure + Prism RGB)` · `6 custom 16:9 3D renders` · `22/22 unit tests`
+
+### Added
+- **Dual-Theme Design System (`Azure` + `Prism RGB`):** Full CSS custom-property tokens (`src/app/globals.css`, `tailwind.config.ts`, `docs/DESIGN_THEMES.md`), `PreferencesProvider` theme state persisted in `localStorage`, zero-flash bootstrap script, and animated `ThemeSwitcher` pill (`layoutId`).
+- **Interactive Three.js 3D Quantum Hero (`src/components/motion/QuantumThreeHero.tsx`):** WebGL icosahedron core, wireframe lattice, torus-knot braid, 3 tilted orbital rings, 260-particle additive field, cursor parallax, click-to-pulse spring, live Azure/Prism palette switching, and reduced-motion/non-WebGL fallback.
+- **Bespoke Futuristic Artwork (`public/images/`):** 6 watermark-free 16:9 renders (`division-ai-tech.jpg`, `division-science-maths.jpg`, `division-philosophy.jpg`, `course-quantum.jpg`, `course-fullstack.jpg`, `method-live-tuition.jpg`) wired via `src/lib/courseImages.ts` across Homepage, `/subjects`, `/courses`, and `/live-tuition`.
+- **QCA Studio Admin Drawer & Full CRUD:** YouTube Studio–style collapsible left rail + mobile slide-over drawer (`AdminDrawerShell.tsx`, `src/app/admin/layout.tsx`), metrics dashboard (`AdminStudioClient.tsx`), and full Create/Edit/Delete APIs for Courses, Live Tuition Offerings, Articles & SEO, Enquiry CRM, and Testimonials.
+- **Header & Revenue Polish:** Tightened navbar spacing with `whitespace-nowrap` to keep all links single-line at desktop widths, and formatted zero-value revenue cards as `£0.00` / `$0.00` / `A$0.00`.
+
+---
+
 ## [v3.0.0] — 2026-12-20 — Enterprise Master Edition
 **Scale:** `52 pages` · `70 API route handlers` · `100 Prisma models` · `22/22 unit tests` · `17/17 live HTTP smoke checks`
 

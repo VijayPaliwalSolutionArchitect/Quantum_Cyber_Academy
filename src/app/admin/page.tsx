@@ -1,14 +1,14 @@
+import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { computeCourseReadiness } from "@/lib/readiness";
-import { SectionHeading } from "@/components/motion/MotionPrimitives";
-import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
+import { AdminStudioClient } from "@/components/admin/AdminStudioClient";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Admin CMS & CRM",
+  title: "QCA Studio — Admin CMS, CRM & Metrics",
 };
 
 export default async function AdminPage() {
@@ -21,6 +21,8 @@ export default async function AdminPage() {
     divisions,
     subjects,
     mentors,
+    tuitionOfferings,
+    articles,
     enquiries,
     orders,
     testimonials,
@@ -31,6 +33,7 @@ export default async function AdminPage() {
     enrolmentCount,
     bookingCount,
     diagnosticCount,
+    usersCount,
   ] = await Promise.all([
     prisma.course.findMany({
       include: {
@@ -44,9 +47,17 @@ export default async function AdminPage() {
       },
       orderBy: [{ status: "asc" }, { code: "asc" }],
     }),
-    prisma.division.findMany({ select: { id: true, name: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.division.findMany({
+      include: { _count: { select: { courses: true } } },
+      orderBy: { sortOrder: "asc" },
+    }),
     prisma.subject.findMany({ select: { id: true, name: true, divisionId: true }, orderBy: { name: "asc" } }),
     prisma.mentorProfile.findMany({ select: { id: true, displayName: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.tuitionOffering.findMany({
+      include: { subject: { select: { name: true } }, mentor: { select: { displayName: true } } },
+      orderBy: { sortOrder: "asc" },
+    }),
+    prisma.article.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.order.findMany({ include: { user: { select: { email: true } } }, orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.testimonial.findMany({ orderBy: { createdAt: "desc" } }),
@@ -57,6 +68,7 @@ export default async function AdminPage() {
     prisma.enrolment.count(),
     prisma.booking.count(),
     prisma.diagnosticSubmission.count(),
+    prisma.user.count(),
   ]);
 
   const revenueByCurrency: Record<string, number> = { GBP: 0, USD: 0, AUD: 0 };
@@ -69,25 +81,17 @@ export default async function AdminPage() {
   const cmsMap = new Map(cmsRows.map((r) => [r.key, r.value]));
 
   return (
-    <main className="qca-shell py-12 lg:py-16">
-      <SectionHeading
-        eyebrow="Administration Portal"
-        title={
-          <>
-            Academy Operations &amp; <span className="qca-gradient-text">CMS Control.</span>
-          </>
-        }
-        description="Manage courses, Launch Readiness Scores, CRM enquiries, verified testimonials, sandbox revenue and audit logs."
-        className="mb-8"
-      />
-      <AdminDashboardClient
+    <Suspense fallback={<div className="p-8 text-xs text-ink-muted">Loading Studio…</div>}>
+      <AdminStudioClient
         stats={{
           publishedCourses: courses.filter((c) => c.status === "PUBLISHED").length,
           upcomingCourses: courses.filter((c) => c.status === "UPCOMING").length,
+          totalCourses: courses.length,
           enrolments: enrolmentCount,
           bookings: bookingCount,
           openEnquiries: enquiries.filter((e) => e.stage !== "CONVERTED" && e.stage !== "LOST").length,
           diagnostics: diagnosticCount,
+          usersCount,
           revenueByCurrency,
         }}
         courses={courses.map((c) => ({
@@ -95,8 +99,17 @@ export default async function AdminPage() {
           code: c.code,
           slug: c.slug,
           title: c.title,
+          subtitle: c.subtitle,
+          description: c.description,
           status: c.status,
+          level: c.level,
+          format: c.format,
+          durationLabel: c.durationLabel,
+          isFlagship: c.isFlagship,
+          divisionId: c.divisionId,
           divisionName: c.division.shortName,
+          subjectId: c.subjectId,
+          mentorId: c.mentorId,
           priceGbp: c.priceGbp,
           priceUsd: c.priceUsd,
           priceAud: c.priceAud,
@@ -104,7 +117,38 @@ export default async function AdminPage() {
           seoDescription: c.seoDescription ?? "",
           readiness: computeCourseReadiness(c),
         }))}
-        divisions={divisions}
+        tuitionOfferings={tuitionOfferings.map((t) => ({
+          id: t.id,
+          slug: t.slug,
+          title: t.title,
+          subtitle: t.subtitle,
+          description: t.description,
+          subjectId: t.subjectId,
+          subjectName: t.subject.name,
+          mentorId: t.mentorId,
+          mentorName: t.mentor?.displayName ?? "Unassigned",
+          deliveryFormat: t.deliveryFormat,
+          durationMins: t.durationMins,
+          priceGbp: t.priceGbp,
+          priceUsd: t.priceUsd,
+          priceAud: t.priceAud,
+          isPublished: t.isPublished,
+        }))}
+        articles={articles.map((a) => ({
+          id: a.id,
+          slug: a.slug,
+          title: a.title,
+          pillar: a.pillar,
+          excerpt: a.excerpt,
+          contentMd: a.contentMd,
+          readingMins: a.readingMins,
+          isPublished: a.isPublished,
+        }))}
+        divisions={divisions.map((d) => ({
+          id: d.id,
+          name: d.name,
+          count: d._count.courses,
+        }))}
         subjects={subjects}
         mentors={mentors}
         enquiries={enquiries.map((e) => ({
@@ -155,6 +199,6 @@ export default async function AdminPage() {
           createdAt: b.createdAt.toISOString(),
         }))}
       />
-    </main>
+    </Suspense>
   );
 }

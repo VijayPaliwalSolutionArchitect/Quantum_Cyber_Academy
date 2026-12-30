@@ -44,3 +44,19 @@ export async function PATCH(
 
   return NextResponse.json({ ok: true, testimonial: updated });
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  const { id } = await context.params;
+  const existing = await prisma.testimonial.findUnique({ where: { id } });
+  if (!existing) return NextResponse.json({ error: "Not found." }, { status: 404 });
+
+  await prisma.testimonial.delete({ where: { id } });
+  return NextResponse.json({ ok: true, deletedId: id });
+}

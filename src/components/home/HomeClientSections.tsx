@@ -37,6 +37,7 @@ const AUDIENCE_TABS = [
     ctaHref: "/courses?audience=SCHOOL",
     secondaryLabel: "UK GCSE Maths →",
     secondaryHref: "/markets/uk-gcse-mathematics",
+    image: "/images/division-science-maths.jpg",
   },
   {
     id: "UNIVERSITY",
@@ -55,6 +56,7 @@ const AUDIENCE_TABS = [
     ctaHref: "/courses?audience=UNIVERSITY",
     secondaryLabel: "Try Free Diagnostic →",
     secondaryHref: "/diagnostic",
+    image: "/images/course-fullstack.jpg",
   },
   {
     id: "PROFESSIONAL",
@@ -73,6 +75,7 @@ const AUDIENCE_TABS = [
     ctaHref: "/courses?audience=PROFESSIONAL",
     secondaryLabel: "Corporate Enquiry →",
     secondaryHref: "/contact",
+    image: "/images/division-ai-tech.jpg",
   },
 ];
 
@@ -142,25 +145,36 @@ export function AudiencePathways() {
             </ul>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-navy-900/75 p-6 lg:col-span-5">
-            <Compass className="h-8 w-8 text-quantum-cyan" />
-            <p className="text-sm font-semibold text-ink">
-              Tailored discovery path ready
-            </p>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              Filter courses, curriculum mappings and live mentoring tailored specifically for{" "}
-              {current.label.toLowerCase()}.
-            </p>
-            <Link href={current.ctaHref} className={buttonClasses("primary", "md", "mt-2 w-full")}>
-              {current.ctaLabel}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href={current.secondaryHref}
-              className="mt-1 text-center text-xs font-semibold text-quantum-cyan hover:underline"
-            >
-              {current.secondaryLabel}
-            </Link>
+          <div className="flex flex-col gap-3 overflow-hidden rounded-2xl border border-line bg-navy-900/75 lg:col-span-5">
+            <div className="relative h-40 w-full overflow-hidden border-b border-line/60">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={current.image}
+                alt={`${current.label} learning track visual`}
+                className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/20 to-transparent" />
+            </div>
+            <div className="flex flex-col gap-3 p-6 pt-3">
+              <Compass className="h-7 w-7 text-quantum-cyan" />
+              <p className="text-sm font-semibold text-ink">
+                Tailored discovery path ready
+              </p>
+              <p className="text-xs leading-relaxed text-ink-muted">
+                Filter courses, curriculum mappings and live mentoring tailored specifically for{" "}
+                {current.label.toLowerCase()}.
+              </p>
+              <Link href={current.ctaHref} className={buttonClasses("primary", "md", "mt-2 w-full")}>
+                {current.ctaLabel}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={current.secondaryHref}
+                className="mt-1 text-center text-xs font-semibold text-quantum-cyan hover:underline"
+              >
+                {current.secondaryLabel}
+              </Link>
+            </div>
           </div>
         </motion.div>
       </AnimatePresence>

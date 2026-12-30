@@ -26,7 +26,7 @@ export function ScrollProgressBar() {
     <motion.div
       style={{ scaleX }}
       aria-hidden="true"
-      className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-quantum-cyan via-quantum-blue to-quantum-violet shadow-[0_0_12px_rgba(50,214,255,0.6)]"
+      className="qca-scroll-bar fixed left-0 right-0 top-0 z-50 h-[2.5px] origin-left shadow-[0_0_12px_rgb(var(--qca-cyan)/0.65)]"
     />
   );
 }

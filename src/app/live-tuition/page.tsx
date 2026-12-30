@@ -30,30 +30,40 @@ export default async function LiveTuitionPage() {
   return (
     <main className="qca-shell py-14 lg:py-20">
       <Reveal>
-        <div className="qca-feature grid items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+        <div className="qca-feature qca-rgb-ring grid items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
             <Badge tone="amber" className="mb-4">
               <Video className="h-3.5 w-3.5" />
               Live Learning · 1-on-1 &amp; Small Groups
             </Badge>
             <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl">
               A real mentor.{" "}
-              <span className="qca-gradient-text">A plan that moves you forward.</span>
+              <span className="qca-shimmer-text">A plan that moves you forward.</span>
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-secondary">
               Book focused one-to-one mentoring or join a capped small-group cohort. Session times
               automatically adapt across UK (GMT/BST), USA (ET/CT/PT) and Australia (AEST/AEDT/AWST).
             </p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <Link href="/live-tuition/book" className={buttonClasses("primary", "lg")}>
+                Book a Live Slot
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <span className="flex items-center gap-1.5 text-xs text-ink-muted">
+                <Globe2 className="h-3.5 w-3.5 text-quantum-cyan" />
+                Automatic UK / US / AU / IN timezone conversion
+              </span>
+            </div>
           </div>
-          <div className="flex flex-col gap-3 lg:col-span-4">
-            <Link href="/live-tuition/book" className={buttonClasses("primary", "lg", "w-full")}>
-              Book a Live Slot
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <span className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
-              <Globe2 className="h-3.5 w-3.5 text-quantum-cyan" />
-              Automatic UK / US / AU timezone conversion
-            </span>
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-line-strong/80 shadow-panel">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/method-live-tuition.jpg"
+                alt="Global 1:1 holographic mentoring classroom"
+                className="h-60 w-full object-cover sm:h-64"
+              />
+            </div>
           </div>
         </div>
       </Reveal>

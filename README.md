@@ -1,63 +1,81 @@
 <div align="center">
 
+<img src="public/brand/logo.png" alt="Quantum Cyber Academy Logo" width="110" />
+
 # Quantum Cyber Academy
 
 **Think Deeper. Learn Smarter. Build the Future.**
 
-An international, multi-disciplinary digital academy connecting **Artificial Intelligence**, **Software Engineering**, **Science**, **Mathematics**, and **Rational Inquiry** — uniting structured recorded courses, interactive STEM & quantum labs, adaptive Bayesian practice, live 1:1 / cohort tuition, and enterprise safeguarding/AI governance in one platform.
+An international, multi-disciplinary digital academy connecting **Artificial Intelligence**, **Software Engineering**, **Science**, **Mathematics**, and **Rational Inquiry** — featuring a **dual-theme system (`Azure` + `Prism RGB`)**, an **interactive Three.js 3D quantum hero**, bespoke futuristic visual artwork across courses/divisions/methods, **Framer Motion** choreography, a **YouTube Studio–style Admin Drawer with full CRUD**, adaptive Bayesian practice, and enterprise safeguarding/AI governance.
 
 *Independent academy, operated by **SHIVAM ITCS**.*
 
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-3D%20WebGL-00F5D4?style=flat-square&logo=three.js)
+![Themes](https://img.shields.io/badge/Themes-Azure%20%7C%20Prism%20RGB-FF2E93?style=flat-square)
 ![Prisma](https://img.shields.io/badge/Prisma-100%20Models-2D3748?style=flat-square&logo=prisma)
 ![Tests](https://img.shields.io/badge/Tests-22%2F22%20Passing-42D6AA?style=flat-square)
-![Pages](https://img.shields.io/badge/Pages-52-32D6FF?style=flat-square)
-![APIs](https://img.shields.io/badge/API%20Routes-70-8B7CFF?style=flat-square)
 ![Emotion Ban](https://img.shields.io/badge/Biometric%20Emotion%20AI-Prohibited%20(Art%205)-FF6B8A?style=flat-square)
 
 </div>
 
 ---
 
-## Visual Tour (Real Local v3.0 Screenshots)
+## Visual Tour — Dual Themes (`Azure` + `Prism RGB`), 3D Hero & Admin Studio
 
-### Homepage — Quantum Hero & Interactive Canvas
-![Quantum Cyber Academy Homepage](docs/screenshots/01-homepage.png)
+### Interactive Three.js 3D Hero — Side-by-Side Dual Themes
+| **Azure Theme** (Default — Cyan / Cobalt / Violet) | **Prism RGB Theme** (Multi-Color RGB Spectrum) |
+|---|---|
+| ![Quantum Cyber Academy Azure Homepage](docs/screenshots/01-homepage.png) | ![Quantum Cyber Academy Prism RGB Homepage](docs/screenshots/09-homepage-prism-rgb.png) |
 
-### Learner Experience — Today Cockpit & Adaptive Practice
-| Today Learning Cockpit (`/today`) | Adaptive Practice & Skill Graph (`/practice`) |
+### Bespoke Futuristic Imagery Across Divisions, Courses & Live Tuition
+| Three Learning Divisions (`/subjects`) | Course Catalogue — Prism RGB (`/courses`) |
+|---|---|
+| ![Three Learning Divisions](docs/screenshots/10-subjects-divisions.png) | ![Course Catalogue Prism RGB](docs/screenshots/02-courses.png) |
+
+| Live 1:1 Global Mentoring (`/live-tuition`) | Quantum Qubit Simulator (`/quantum-lab`) |
+|---|---|
+| ![Live Tuition Classroom](docs/screenshots/11-live-tuition.png) | ![Quantum Qubit Simulator](docs/screenshots/05-quantum-lab.png) |
+
+### QCA Studio — YouTube-Style Collapsible Admin Drawer & Full CRUD
+| Academy Metrics Dashboard (`/admin`) | Courses Manager CRUD & Readiness (`/admin?tab=courses`) |
+|---|---|
+| ![Admin Studio Dashboard](docs/screenshots/12-admin-studio-drawer.png) | ![Admin Courses CRUD](docs/screenshots/13-admin-courses-crud.png) |
+
+### Learner Experience & Enterprise Governance
+| Today Cockpit (`/today`) | Adaptive Practice DAG/BKT (`/practice`) |
 |---|---|
 | ![Today Cockpit](docs/screenshots/03-today-cockpit.png) | ![Adaptive Practice](docs/screenshots/04-adaptive-practice.png) |
 
-### Interactive Labs & Verifiable Credentials
-| Quantum Single-Qubit Simulator (`/quantum-lab`) | W3C Verifiable Credential Verifier (`/credentials/verify/QCA-VC-DEMO-2026`) |
+| W3C Verifiable Credential (`/credentials/verify/QCA-VC-DEMO-2026`) | v3.0 AI Act & Emotion-Ban Console (`/admin/v3`) |
 |---|---|
-| ![Quantum Qubit Simulator](docs/screenshots/05-quantum-lab.png) | ![Verifiable Credential Verifier](docs/screenshots/06-credential-verify.png) |
-
-### Catalogue & Enterprise Operations Consoles
-| Course Catalogue (`/courses`) | v3.0 Governance Console (`/admin/v3`) |
-|---|---|
-| ![Course Catalogue](docs/screenshots/02-courses.png) | ![Admin v3 Governance Console](docs/screenshots/07-admin-v3.png) |
-
-| International Operations Command (`/admin/international`) |
-|---|
-| ![International Operations Console](docs/screenshots/08-admin-international.png) |
+| ![Verifiable Credential Verifier](docs/screenshots/06-credential-verify.png) | ![Admin v3 Governance Console](docs/screenshots/07-admin-v3.png) |
 
 ---
 
-## Platform Scale & Verified Metrics (v3.0 Master Release)
+## Platform Scale & Verified Metrics
 
-| Metric | v1.0 (`90363cc`) | v2.0 (`6c5ef4a`) | v3.0 (Current) |
-|---|---:|---:|---:|
-| Next.js Pages (`src/app/**/page.tsx`) | 35 | 45 | **52** |
-| API Route Handlers (`src/app/api/**/route.ts`) | 38 | 54 | **70** |
-| Prisma Data Models (`prisma/schema.prisma`) | 47 | 75 | **100** |
-| Automated Unit Tests (`npm test`) | 8/8 | 13/13 | **22/22** |
-| TypeScript / ESLint | Pass | Pass | **0 errors · 0 warnings** |
-| Live HTTP Smoke & RBAC Checks | 15/15 | 13/13 | **17/17 v3.0 checks passed** |
+| Metric | v1.0 (`90363cc`) | v2.0 (`6c5ef4a`) | v3.0 (`f3d47e5`) | v4.0 (Current) |
+|---|---:|---:|---:|---:|
+| Next.js Pages (`src/app/**/page.tsx`) | 35 | 45 | 52 | **52** |
+| API Route Handlers (`src/app/api/**/route.ts`) | 38 | 54 | 70 | **75** |
+| Prisma Data Models (`prisma/schema.prisma`) | 47 | 75 | 100 | **100** |
+| Themes (`Azure` + `Prism RGB`) | 1 | 1 | 1 | **2 (CSS Vars + 3D)** |
+| Bespoke Visual Assets (`public/images/`) | — | — | — | **6 HD 16:9 Renders** |
+| Automated Unit Tests (`npm test`) | 8/8 | 13/13 | 22/22 | **22/22** |
+| TypeScript / ESLint | Pass | Pass | Pass | **0 errors · 0 warnings** |
 
-> **Honest Production Readiness Notice:** Local build and test passing does **not** certify commercial production readiness across international education markets. See [`docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md`](./docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md) for explicit **`[LIVE LOCAL]`**, **`[ADAPTER READY]`**, **`[LEGAL GATE]`**, and **`[DEFERRED §3.4]`** tags (UK VAT opinion, EU AI Act Annex III counsel pack, live DBS/WWCC providers, Ed25519 DID signing, Postgres exclusion constraint, and independent ACR/VPAT assistive-tech audit).
+> **Honest Production Notice:** Local build and test passing does **not** certify commercial production readiness across international education markets. See [`docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md`](./docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md) for explicit `[LIVE LOCAL]`, `[ADAPTER READY]`, `[LEGAL GATE]`, and `[DEFERRED §3.4]` status tags.
+
+---
+
+## Highlights Added in v4.0 (Dual Theme, 3D, Imagery & Admin Studio)
+
+- **Dual-Theme Design System (`Azure` + `Prism RGB`):** Full CSS custom-property token swap (`data-theme="azure"` / `data-theme="prism"`) persisted in `localStorage` with zero-flash SSR bootstrap script. Same geometry, typography, and WCAG 2.2 AA contrast targets — instant spectral shift across UI chrome, shimmer gradients, scroll progress, RGB border rings, and live Three.js lights/particles. Documented in [`docs/DESIGN_THEMES.md`](./docs/DESIGN_THEMES.md).
+- **Interactive Three.js 3D Quantum Hero (`QuantumThreeHero.tsx`):** Real-time WebGL icosahedron core, geodesic wireframe lattice, torus-knot braid, 3 tilted orbital rings, 260-particle additive field, cursor parallax, click-to-pulse spring, live theme palette switching, resize observer, and graceful reduced-motion/non-WebGL fallback.
+- **Bespoke Futuristic Artwork (`public/images/`):** 6 custom 16:9 watermark-free renders (`division-ai-tech.jpg`, `division-science-maths.jpg`, `division-philosophy.jpg`, `course-quantum.jpg`, `course-fullstack.jpg`, `method-live-tuition.jpg`) wired across Homepage Divisions, Flagships, Audience Pathways, Learning Methods, `/subjects`, `/courses`, and `/live-tuition`.
+- **QCA Studio — YouTube-Style Collapsible Admin Drawer (`AdminDrawerShell.tsx` + `AdminStudioClient.tsx`):** Sticky collapsible left rail (plus mobile slide-over drawer) organizing 11 management sections + 3 Pro Consoles (`Lesson Studio`, `International Ops`, `AI & Gov Console`), animated metrics & division bars, and **end-to-end Create/Edit/Delete CRUD modals & APIs** for **Courses**, **Live Tuition Offerings**, **Articles & SEO**, **Enquiry CRM**, **Testimonials**, and **Banner CMS**.
+- **Watermark-Free Brand Identity:** Clean transparent phoenix-shield `public/brand/logo.png`, full wordmark `public/brand/logo-full.png`, multi-res `public/favicon.ico` (16/32/48/64), `public/brand/apple-touch-icon.png`, and seamlessly inpainted `1200×630` `public/brand/og-cover.png`.
 
 ---
 
@@ -65,46 +83,30 @@ An international, multi-disciplinary digital academy connecting **Artificial Int
 
 ```mermaid
 flowchart LR
-  User["Learner / Parent / Tutor / Admin"] --> Next["Next.js 15 App Router<br/>52 Pages · Reader+ Modes"]
-  Next --> API["70 REST API Route Handlers<br/>Zod · JWT RBAC · Rate Limit"]
+  User["Learner / Parent / Tutor / Admin"] --> Next["Next.js 15 App Router<br/>52 Pages · Azure + Prism RGB"]
+  Next --> Three["Three.js 3D Hero + Framer Motion<br/>6 Bespoke Futuristic Renders"]
+  Next --> API["75 REST API Route Handlers<br/>Zod · JWT RBAC · Admin CRUD"]
   API --> Engines["Domain Engines (src/lib/)<br/>BKT Mastery · Entitlements · Tax<br/>Crisis Scanner · W3C VC · Math Verifier"]
   API --> Prisma["Prisma ORM (100 Models)<br/>PG-Portable Schema"]
   Prisma --> DB[("Local: data/SQLite.db<br/>Prod: PostgreSQL + pgvector")]
-  API -. "[ADAPTER READY]" .-> Ext["Stripe / Razorpay / PayPal<br/>Resend · Zoom/Meet · Video CDN"]
 ```
-
-### Stack Highlights
-- **Frontend:** Next.js 15 (App Router, TypeScript), Tailwind CSS (Quantum Dark / Warm Paper / High Contrast Reader+ modes), Framer Motion (reduced-motion safe), `react-markdown` + `remark-math` + `rehype-katex`.
-- **Database:** Prisma ORM backed by local **`data/SQLite.db`** (gitignored), engineered to swap cleanly to **PostgreSQL** (see [`docs/DATABASE_MIGRATION.md`](./docs/DATABASE_MIGRATION.md)).
-- **Security & Safeguarding:** HTTP-only JWT cookies (`jose` + `bcryptjs`), RBAC (`STUDENT`, `TUTOR`, `ADMIN`), TOTP MFA helper, SHA-256 anti-enumeration guardian linkage, fail-closed DBS/WWCC tutor gate, GB/US/AU/IN crisis hotline & off-platform contact/grooming scanner, **hard EU AI Act Art 5 emotion-recognition ban** (statically asserted in CI).
 
 ---
 
 ## Quick Start (Local)
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Configure environment
 cp .env.example .env
-
-# 3. Create local SQLite.db, push schema, and seed demo data
 npm run db:setup
-
-# 4. Run development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
-
-### Local Demo Accounts
-
-All seeded accounts share the local development password **`Quantum@2026!`** (rotate or remove before production deployment):
+### Local Demo Accounts (Password: **`Quantum@2026!`**)
 
 | Role | Email | Key Portals |
 |---|---|---|
-| **Admin** | `admin@quantumcyberacademy.example` | `/admin`, `/admin/editor`, `/admin/international`, `/admin/v3` |
+| **Admin** | `admin@quantumcyberacademy.example` | `/admin` (Studio Drawer & CRUD), `/admin/editor`, `/admin/international`, `/admin/v3` |
 | **Mentor / Tutor** | `vijay@quantumcyberacademy.example` | `/tutor`, `/live-tuition/book`, `/classroom/[bookingId]` |
 | **Mentor / Tutor** | `ajay@quantumcyberacademy.example` | `/tutor`, `/live-tuition/book`, `/classroom/[bookingId]` |
 | **Student** | `student@quantumcyberacademy.example` | `/today`, `/practice`, `/dashboard`, `/learn/[slug]`, `/accommodations` |
@@ -113,47 +115,21 @@ All seeded accounts share the local development password **`Quantum@2026!`** (ro
 
 ---
 
-## Key Scripts
-
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Generate Prisma Client and run production build |
-| `npm run typecheck` | TypeScript strict check (`tsc --noEmit`) |
-| `npm run lint` | ESLint check (`next lint`) |
-| `npm test` | Run all **22 unit tests** (`tests/core.test.ts` + `tests/v3.test.ts`) |
-| `npm run db:setup` | Generate client, push schema to `SQLite.db`, and seed |
-| `npm run db:seed` | Re-run idempotent seed script |
-| `npm run db:reset` | Wipe local `SQLite.db`, recreate schema, and re-seed |
-
----
-
-## Release Milestones
-
-- [x] **v1.0 FINAL (`90363cc`)** — Public website, 3 learning divisions, course catalogue & previews, diagnostic quiz, `/labs`, LMS with KaTeX/quizzes/notes/Q&A/Socratic AI, booking & `.ics`, safeguarding & `/parent`, `/b2b`, `/admin` CMS/CRM, QR certificates (35 pages · 38 APIs · 47 models).
-- [x] **v2.0 INTL (`6c5ef4a`)** — i18n dictionary, tax & UK VAT opinion gates, fail-closed DBS/WWCC tutor gate, SM-2 spaced review, mock exams, virtual classroom whiteboard, Quantum Qubit Lab (`QC01`), consent banner, DSAR 30-day workflow, gift cards, `/outcomes`, `/plans`, `/status`, `/admin/international`, `/llms.txt` (45 pages · 54 APIs · 75 models).
-- [x] **v3.0 MASTER (`f3d47e5`)** — Skill Graph DAG + BKT adaptive practice (`/practice`), `/today` cockpit, W3C VC / Open Badges 3.0 signing & public verifier, SHA-256 guardian linkage, GB/US/AU/IN crisis hotline & grooming redaction, unified entitlements & 14-day cooling-off evaluator, `/accommodations` & WCAG 2.2 AA `/accessibility`, `/tutor/apply`, `/admin/v3` governance console (EU AI Act register & emotion-ban, golden-set AI evals, safe arithmetic verifier, ASA/CAP/FTC ad-claims linter, DLQ job replay) (**52 pages · 70 APIs · 100 models · 22/22 unit tests**).
-
----
-
-## Repository Guides & Documentation
+## Documentation Index
 
 | File | Description |
 |---|---|
-| [`docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md`](./docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md) | **Unified v1.0 + v2.0 + v3.0 System Spec & Feature Matrix** (QA playbook + live/adapter/legal-gate audit) |
-| [`docs/PRD_QUANTUM_CYBER_ACADEMY_MASTER_v3.0_2026-12-20.md`](./docs/PRD_QUANTUM_CYBER_ACADEMY_MASTER_v3.0_2026-12-20.md) | **Master PRD v3.0** (architecture, Build/Buy/Defer triggers, counsel gates & §13 open questions) |
+| [`docs/DESIGN_THEMES.md`](./docs/DESIGN_THEMES.md) | Dual-theme token specification (**Azure** vs **Prism RGB**) |
+| [`docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md`](./docs/SYSTEM_SPEC_AND_FEATURES_V3_2026-12-20.md) | Unified v1.0–v3.0 System Spec, QA Playbook & Honest Status Matrix |
+| [`docs/PRD_QUANTUM_CYBER_ACADEMY_MASTER_v3.0_2026-12-20.md`](./docs/PRD_QUANTUM_CYBER_ACADEMY_MASTER_v3.0_2026-12-20.md) | Master PRD v3.0 (Build/Buy/Defer triggers, counsel gates & open questions) |
 | [`docs/DATABASE_MIGRATION.md`](./docs/DATABASE_MIGRATION.md) | Migrating local `data/SQLite.db` → production PostgreSQL |
 | [`docs/LAUNCH_CHECKLIST.md`](./docs/LAUNCH_CHECKLIST.md) | Pre-production keys, CDN, safeguarding & legal sign-off checklist |
-| [`CHANGELOG.md`](./CHANGELOG.md) | Full versioned release history (v1.0 → v2.0 → v3.0) |
-| [`SECURITY.md`](./SECURITY.md) | Security, safeguarding, Art 5 biometric ban & vulnerability reporting |
-| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Dev setup, integrity rules & required PR checks |
-| [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md) | PR quality, safeguarding & status-tag checklist |
-| [`docs/PRD_QUANTUM_CYBER_ACADEMY_INTL_v2.0_2026-12-20.md`](./docs/PRD_QUANTUM_CYBER_ACADEMY_INTL_v2.0_2026-12-20.md) | Historical International Edition PRD v2.0 |
-| [`docs/PRD_QUANTUM_CYBER_ACADEMY_FINAL_v1.0_2026-12-20.md`](./docs/PRD_QUANTUM_CYBER_ACADEMY_FINAL_v1.0_2026-12-20.md) | Historical Final PRD v1.0 |
-| [`docs/UI_UX_AND_FEATURE_ENHANCEMENTS_2026-12-20.md`](./docs/UI_UX_AND_FEATURE_ENHANCEMENTS_2026-12-20.md) | UI/UX & extended feature roadmap spec |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Versioned release history |
+| [`SECURITY.md`](./SECURITY.md) | Safeguarding, EU AI Act Art 5 biometric ban & security reporting |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Dev setup, PostgreSQL portability & PR checks |
 
 ---
 
 <div align="center">
-<sub>© Quantum Cyber Academy · Operated by SHIVAM ITCS · Built with Next.js, TypeScript, Tailwind CSS &amp; Prisma.</sub>
+<sub>© Quantum Cyber Academy · Operated by SHIVAM ITCS (Vijay &amp; Ajay Paliwal)</sub>
 </div>

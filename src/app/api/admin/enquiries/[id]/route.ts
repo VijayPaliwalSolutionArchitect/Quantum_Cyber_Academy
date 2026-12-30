@@ -53,3 +53,29 @@ export async function PATCH(
 
   return NextResponse.json({ ok: true, enquiry: updated });
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  const { id } = await context.params;
+  const existing = await prisma.enquiry.findUnique({ where: { id } });
+  if (!existing) return NextResponse.json({ error: "Not found." }, { status: 404 });
+
+  await prisma.enquiry.delete({ where: { id } });
+  await prisma.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "ENQUIRY_DELETED",
+      entityType: "ENQUIRY",
+      entityId: id,
+      details: JSON.stringify({ email: existing.email }),
+    },
+  });
+
+  return NextResponse.json({ ok: true, deletedId: id });
+}
