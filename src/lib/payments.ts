@@ -22,10 +22,18 @@ export interface PaymentProvider {
 
 /**
  * Local Sandbox / Demo Payment Provider.
- * Active when PAYMENT_PROVIDER="mock" (default in local development).
+ * Active ONLY outside production or when ALLOW_MOCK_PAYMENTS="true".
  */
 class MockPaymentProvider implements PaymentProvider {
   async charge(req: ChargeRequest): Promise<ChargeResult> {
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_MOCK_PAYMENTS !== "true") {
+      return {
+        success: false,
+        provider: "MOCK",
+        providerRef: "",
+        rawPayload: { error: "Mock payments are disabled in production." },
+      };
+    }
     return {
       success: true,
       provider: "MOCK",
@@ -42,27 +50,34 @@ class MockPaymentProvider implements PaymentProvider {
 }
 
 /**
- * Stripe Adapter Stub.
- * Activate in production by setting PAYMENT_PROVIDER="stripe" and STRIPE_SECRET_KEY.
+ * Stripe Adapter — Fail-Closed until real Stripe PaymentIntent API is wired.
  */
 class StripePaymentProvider implements PaymentProvider {
   async charge(req: ChargeRequest): Promise<ChargeResult> {
     if (!process.env.STRIPE_SECRET_KEY) {
-      throw new Error("STRIPE_SECRET_KEY is not configured.");
+      return {
+        success: false,
+        provider: "STRIPE",
+        providerRef: "",
+        rawPayload: { error: "STRIPE_SECRET_KEY is not configured." },
+      };
     }
-    // Production integration hook: create Stripe Checkout Session / PaymentIntent here
+    // Fail closed: do NOT report success=true before live Stripe PaymentIntent capture is implemented.
     return {
-      success: true,
+      success: false,
       provider: "STRIPE",
-      providerRef: generateCode("PI"),
-      rawPayload: { note: "Stripe adapter stub", orderNumber: req.orderNumber },
+      providerRef: "",
+      rawPayload: {
+        error: "Stripe live capture adapter is not yet implemented.",
+        orderNumber: req.orderNumber,
+      },
     };
   }
 }
 
 export function getPaymentProvider(): PaymentProvider {
   const mode = (process.env.PAYMENT_PROVIDER || "mock").toLowerCase();
-  if (mode === "stripe" && process.env.STRIPE_SECRET_KEY) {
+  if (mode === "stripe") {
     return new StripePaymentProvider();
   }
   return new MockPaymentProvider();

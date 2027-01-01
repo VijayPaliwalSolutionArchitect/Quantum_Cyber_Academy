@@ -109,7 +109,9 @@ npm run db:setup
 npm run dev
 ```
 
-### Local Demo Accounts (Password: **`Quantum@2026!`**)
+### Local Demo Accounts
+
+> **Security Notice:** Demo passwords have been removed from version control. Configure `SEED_DEMO_PASSWORD` in your local gitignored `.env` before running `npm run db:seed`, and rotate all credentials before any shared pilot or production deployment.
 
 | Role | Email | Key Portals |
 |---|---|---|

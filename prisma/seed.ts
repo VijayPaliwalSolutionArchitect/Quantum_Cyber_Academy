@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import crypto from "node:crypto";
 import { buildSignedCredential } from "../src/lib/credentials";
 
 const prisma = new PrismaClient();
@@ -10,9 +11,14 @@ async function main() {
   console.log("Seeding Quantum Cyber Academy SQLite database...");
 
   // ------------------------------------------------------------------
-  // 1. DEMO ACCOUNTS (clearly labelled for local testing; change in prod)
+  // 1. DEMO ACCOUNTS (password from SEED_DEMO_PASSWORD env; never hardcoded)
   // ------------------------------------------------------------------
-  const passwordHash = await bcrypt.hash("Quantum@2026!", 10);
+  const seedPassword =
+    process.env.SEED_DEMO_PASSWORD || crypto.randomBytes(16).toString("base64url");
+  if (!process.env.SEED_DEMO_PASSWORD) {
+    console.log("Generated ephemeral seed password (set SEED_DEMO_PASSWORD in .env to reuse).");
+  }
+  const passwordHash = await bcrypt.hash(seedPassword, 10);
 
   const adminUser = await prisma.user.upsert({
     where: { email: "admin@quantumcyberacademy.example" },

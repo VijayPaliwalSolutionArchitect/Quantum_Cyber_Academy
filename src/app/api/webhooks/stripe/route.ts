@@ -11,14 +11,33 @@ export async function POST(req: NextRequest) {
   const sig = req.headers.get("stripe-signature");
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
 
-  if (secret) {
-    if (!sig) {
-      return NextResponse.json({ error: "Missing stripe-signature header." }, { status: 400 });
-    }
-    const hmac = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
-    if (!sig.includes(hmac) && process.env.NODE_ENV === "production") {
-      return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
-    }
+  if (!secret) {
+    return NextResponse.json(
+      { error: "Stripe webhook secret is not configured (fail-closed)." },
+      { status: 503 }
+    );
+  }
+  if (!sig) {
+    return NextResponse.json({ error: "Missing stripe-signature header." }, { status: 400 });
+  }
+
+  // Parse Stripe t=timestamp,v1=signature format
+  const parts = Object.fromEntries(sig.split(",").map((kv) => kv.trim().split("=")));
+  const timestamp = parts.t;
+  const v1 = parts.v1;
+  if (!timestamp || !v1) {
+    return NextResponse.json({ error: "Malformed stripe-signature header." }, { status: 400 });
+  }
+
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest("hex");
+
+  const expectedBuf = Buffer.from(expected, "hex");
+  const providedBuf = Buffer.from(v1, "hex");
+  if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+    return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 });
   }
 
   let event: { id?: string; type?: string; data?: Record<string, unknown> };

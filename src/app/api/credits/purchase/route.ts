@@ -34,6 +34,17 @@ export async function POST(req: NextRequest) {
     description: pack.title,
   });
 
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_MOCK_PAYMENTS !== "true" &&
+    String(charge.provider).toUpperCase().includes("MOCK")
+  ) {
+    return NextResponse.json(
+      { error: "Live payment gateway is not configured; mock credit purchases are disabled in production." },
+      { status: 503 }
+    );
+  }
+
   if (!charge.success) return NextResponse.json({ error: "Payment failed." }, { status: 402 });
 
   const order = await prisma.order.create({

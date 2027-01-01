@@ -6,10 +6,22 @@ import type { UserRole } from "./constants";
 
 export const SESSION_COOKIE = "qca_session";
 
+const globalForQcaSecret = globalThis as unknown as { __qcaEphemeralDevSecret?: string };
+
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.JWT_SECRET || "qca_dev_secret_change_in_prod_8f4c2a9b1e7d5036";
-  return new TextEncoder().encode(secret);
+  const configured = process.env.JWT_SECRET;
+  if (configured && configured.length >= 32) {
+    return new TextEncoder().encode(configured);
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("CRITICAL: JWT_SECRET (>= 32 chars) must be configured in production.");
+  }
+  if (!globalForQcaSecret.__qcaEphemeralDevSecret) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    globalForQcaSecret.__qcaEphemeralDevSecret = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return new TextEncoder().encode(globalForQcaSecret.__qcaEphemeralDevSecret);
 }
 
 export interface SessionPayload {

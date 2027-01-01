@@ -13,6 +13,7 @@
 # Environment & secrets
 .env
 .env*.local
+/data/settings-vault.enc.json
 
 # Local SQLite database (never commit live/local DB files; use prisma/schema.prisma + seed)
 /data/*.db

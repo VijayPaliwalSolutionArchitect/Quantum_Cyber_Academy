@@ -42,6 +42,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Selected offering or mentor not found." }, { status: 404 });
     }
 
+    // Fail-closed minor safeguarding check: if a GuardianLink exists for this learner, require it to be verified.
+    const guardianLink = await prisma.guardianLink.findFirst({
+      where: { minorUserId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+    if (guardianLink && (guardianLink.status !== "VERIFIED" || !guardianLink.verifiedAt)) {
+      return NextResponse.json(
+        { error: "Verified guardian consent is required before confirming live-tuition bookings." },
+        { status: 403 }
+      );
+    }
+
     const startAtUtc = new Date(d.startUtc);
     const endAtUtc = new Date(startAtUtc.getTime() + offering.durationMins * 60 * 1000);
     if (startAtUtc.getTime() <= Date.now()) {
