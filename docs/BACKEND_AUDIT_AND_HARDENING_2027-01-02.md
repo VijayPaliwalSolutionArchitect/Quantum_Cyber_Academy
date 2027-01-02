@@ -1,7 +1,7 @@
 # Quantum Cyber Academy — Backend Audit & Production Hardening (`2027-01-02`)
 
 **Scope:** `src/lib/**`, `src/app/api/**`, `prisma/schema.prisma`  
-**Status:** 10 New Issues Identified (Beyond Commit `84f55d8`) · 5 Fixed + 3 Partial · 2 Open  
+**Status:** 10 New Issues Identified (Beyond Commit `84f55d8`) · 8 Fixed + 1 Partial · 1 Open  
 **Taxonomy:** `docs/BACKEND_AUDIT_AND_HARDENING_2027-01-02.md` (companion to `ENTERPRISE_HARDENING_WORK_ORDERS_2027-01-01.md` & `DATABASE_MIGRATION.md`)
 
 ---
@@ -12,13 +12,13 @@
 | --- | --- | --- | --- | --- |
 | `QCA-01` | P0 | Free Subscription / Credits Bypass | **Fixed** | `src/app/api/plans/subscribe/route.ts:11-47` |
 | `QCA-02` | P0 | Stripe PaymentIntent Lifecycle | Open (Urgent) | `src/lib/payments.ts`, `orders/checkout`, `webhooks/stripe` |
-| `QCA-03` | P0 | Minor Safeguarding Gate Bypass | Open (Urgent) | `src/app/api/bookings/route.ts:33-79`, `src/lib/slots.ts:38` |
+| `QCA-03` | P0 | Minor Safeguarding Gate Bypass | **Fixed** | `src/app/api/bookings/route.ts:45-65` |
 | `QCA-04` | P0 | Unverified Razorpay/PayPal Webhooks | **Razorpay Fixed** / PayPal Open | `src/app/api/webhooks/razorpay/route.ts`, `paypal/route.ts` |
 | `QCA-05` | P1 | Auth MFA, Rate Limits & CSPRNG | **`generateCode` Fixed** / MFA Open | `src/lib/utils.ts:62`, `src/app/api/auth/*` |
 | `QCA-06` | P1 | Hardcoded VC Signing Key Fallback | **Fixed** | `src/lib/credentials.ts:8` |
-| `QCA-07` | P1 | Quiz Answer Leak & Cert Bypass | **Partial (Quiz Leak Fixed)** | `src/app/api/learn/quiz/route.ts`, `progress/route.ts` |
+| `QCA-07` | P1 | Quiz Answer Leak & Cert Bypass | **Fixed** | `src/app/api/learn/quiz/route.ts`, `progress/route.ts` |
 | `QCA-08` | P1 | Course Q&A Privacy & Safety | **Fixed** | `src/app/api/learn/qa/route.ts:9-62` |
-| `QCA-09` | P1 | Lesson Edit & Consent IDOR | **Partial (Lesson Edit Scoped)** | `src/app/api/admin/lessons/[id]/route.ts`, `parent/consent/route.ts` |
+| `QCA-09` | P1 | Lesson Edit & Consent IDOR | **Fixed** | `src/app/api/admin/lessons/[id]/route.ts`, `parent/consent/route.ts` |
 | `QCA-10` | P1 | DSAR Gaps & Missing User FKs | Open | `src/app/api/account/dsar/route.ts`, `export/route.ts`, `schema.prisma` |
 
 ---

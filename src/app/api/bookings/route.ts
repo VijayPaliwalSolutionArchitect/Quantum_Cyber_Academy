@@ -42,13 +42,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Selected offering or mentor not found." }, { status: 404 });
     }
 
-    // Fail-closed minor safeguarding check: if a GuardianLink exists for this learner, require it to be verified.
+    // Fail-closed minor safeguarding check: require verified GuardianLink AND active tutor SAFEGUARDING
+    // training whenever the learner is a minor (even if no GuardianLink record exists yet) or has a GuardianLink.
+    const isMinor = user.ageGroup === "AGE_10_13" || user.ageGroup === "AGE_14_17";
     const guardianLink = await prisma.guardianLink.findFirst({
       where: { minorUserId: user.id },
       orderBy: { createdAt: "desc" },
     });
-    if (guardianLink) {
-      if (guardianLink.status !== "VERIFIED" || !guardianLink.verifiedAt) {
+    if (isMinor || guardianLink) {
+      if (!guardianLink || guardianLink.status !== "VERIFIED" || !guardianLink.verifiedAt) {
         return NextResponse.json(
           { error: "Verified guardian consent is required before confirming live-tuition bookings." },
           { status: 403 }

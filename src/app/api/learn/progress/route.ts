@@ -29,6 +29,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Not enrolled in this course." }, { status: 403 });
     }
 
+    const course = await prisma.course.findUnique({
+      where: { id: courseId },
+      include: {
+        modules: {
+          include: {
+            lessons: { select: { id: true } },
+            quizzes: { select: { id: true } },
+          },
+        },
+      },
+    });
+    if (!course) return NextResponse.json({ error: "Course not found." }, { status: 404 });
+
+    const allLessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
+    if (!allLessonIds.includes(lessonId)) {
+      return NextResponse.json({ error: "Lesson does not belong to this course." }, { status: 400 });
+    }
+
     if (typeof completed === "boolean") {
       await prisma.lessonProgress.upsert({
         where: { userId_lessonId: { userId: user.id, lessonId } },
@@ -42,13 +60,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const course = await prisma.course.findUnique({
-      where: { id: courseId },
-      include: { modules: { include: { lessons: { select: { id: true } } } } },
-    });
-    if (!course) return NextResponse.json({ error: "Course not found." }, { status: 404 });
-
-    const allLessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
     const completedCount = allLessonIds.length
       ? await prisma.lessonProgress.count({
           where: { userId: user.id, lessonId: { in: allLessonIds }, completed: true },
@@ -59,9 +70,23 @@ export async function POST(req: NextRequest) {
       : 0;
 
     let certificateCode: string | null = null;
+    let pendingQuizzes = 0;
 
     if (enrolment) {
-      const isComplete = progressPct === 100 && allLessonIds.length > 0;
+      const allQuizIds = course.modules.flatMap((m) => m.quizzes.map((q) => q.id));
+      let allQuizzesPassed = true;
+      if (allQuizIds.length > 0) {
+        const passedAttempts = await prisma.quizAttempt.findMany({
+          where: { userId: user.id, quizId: { in: allQuizIds }, passed: true },
+          select: { quizId: true },
+          distinct: ["quizId"],
+        });
+        pendingQuizzes = allQuizIds.length - passedAttempts.length;
+        allQuizzesPassed = pendingQuizzes === 0;
+      }
+
+      const lessonsComplete = progressPct === 100 && allLessonIds.length > 0;
+      const isComplete = lessonsComplete && allQuizzesPassed;
       await prisma.enrolment.update({
         where: { id: enrolment.id },
         data: {
@@ -103,6 +128,7 @@ export async function POST(req: NextRequest) {
       progressPct,
       completedCount,
       totalLessons: allLessonIds.length,
+      pendingQuizzes,
       certificateCode,
     });
   } catch (err) {

@@ -31,6 +31,21 @@ export async function PATCH(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
 
   const targetUserId = parsed.data.studentUserId ?? user.id;
+  if (String(user.role).toUpperCase() !== "ADMIN") {
+    const link = await prisma.guardianLink.findFirst({
+      where: {
+        minorUserId: targetUserId,
+        status: "VERIFIED",
+        guardianEmail: user.email.toLowerCase(),
+      },
+    });
+    if (!link) {
+      return NextResponse.json(
+        { error: "Forbidden: no verified guardian link exists between your account and this learner." },
+        { status: 403 }
+      );
+    }
+  }
   const consent = await prisma.guardianConsent.findUnique({ where: { userId: targetUserId } });
   if (!consent) return NextResponse.json({ error: "No guardian consent record linked." }, { status: 404 });
 
