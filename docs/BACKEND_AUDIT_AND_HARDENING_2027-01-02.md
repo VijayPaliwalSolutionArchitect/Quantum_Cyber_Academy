@@ -13,7 +13,7 @@
 | `QCA-01` | P0 | Free Subscription / Credits Bypass | **Fixed** | `src/app/api/plans/subscribe/route.ts:11-47` |
 | `QCA-02` | P0 | Stripe PaymentIntent Lifecycle | Open (Urgent) | `src/lib/payments.ts`, `orders/checkout`, `webhooks/stripe` |
 | `QCA-03` | P0 | Minor Safeguarding Gate Bypass | **Fixed** | `src/app/api/bookings/route.ts:45-65` |
-| `QCA-04` | P0 | Unverified Razorpay/PayPal Webhooks | **Razorpay Fixed** / PayPal Open | `src/app/api/webhooks/razorpay/route.ts`, `paypal/route.ts` |
+| `QCA-04` | P0 | Unverified Razorpay/PayPal Webhooks | **Fixed (Razorpay & PayPal)** | `src/app/api/webhooks/razorpay/route.ts`, `paypal/route.ts` |
 | `QCA-05` | P1 | Auth MFA, Rate Limits & CSPRNG | **`generateCode` Fixed** / MFA Open | `src/lib/utils.ts:62`, `src/app/api/auth/*` |
 | `QCA-06` | P1 | Hardcoded VC Signing Key Fallback | **Fixed** | `src/lib/credentials.ts:8` |
 | `QCA-07` | P1 | Quiz Answer Leak & Cert Bypass | **Fixed** | `src/app/api/learn/quiz/route.ts`, `progress/route.ts` |
