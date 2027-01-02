@@ -18,9 +18,16 @@ export async function GET(
     where: { id },
     include: {
       versions: { orderBy: { version: "desc" }, take: 10 },
+      module: { include: { course: { select: { mentorId: true } } } },
     },
   });
   if (!lesson) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (user.role === "TUTOR") {
+    const mentor = await prisma.mentorProfile.findUnique({ where: { userId: user.id }, select: { id: true } });
+    if (!mentor || lesson.module.course.mentorId !== mentor.id) {
+      return NextResponse.json({ error: "Forbidden: you do not own this course." }, { status: 403 });
+    }
+  }
   return NextResponse.json({ lesson });
 }
 
@@ -40,8 +47,17 @@ export async function PATCH(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   const { id } = await context.params;
-  const lesson = await prisma.lesson.findUnique({ where: { id } });
+  const lesson = await prisma.lesson.findUnique({
+    where: { id },
+    include: { module: { include: { course: { select: { mentorId: true } } } } },
+  });
   if (!lesson) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (user.role === "TUTOR") {
+    const mentor = await prisma.mentorProfile.findUnique({ where: { userId: user.id }, select: { id: true } });
+    if (!mentor || lesson.module.course.mentorId !== mentor.id) {
+      return NextResponse.json({ error: "Forbidden: you do not own this course." }, { status: 403 });
+    }
+  }
 
   const body = await req.json();
   const parsed = patchSchema.safeParse(body);
