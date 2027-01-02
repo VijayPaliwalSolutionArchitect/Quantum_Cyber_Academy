@@ -47,33 +47,31 @@ export async function POST(req: NextRequest) {
       where: { minorUserId: user.id },
       orderBy: { createdAt: "desc" },
     });
-    if (guardianLink && (guardianLink.status !== "VERIFIED" || !guardianLink.verifiedAt)) {
-      return NextResponse.json(
-        { error: "Verified guardian consent is required before confirming live-tuition bookings." },
-        { status: 403 }
-      );
+    if (guardianLink) {
+      if (guardianLink.status !== "VERIFIED" || !guardianLink.verifiedAt) {
+        return NextResponse.json(
+          { error: "Verified guardian consent is required before confirming live-tuition bookings." },
+          { status: 403 }
+        );
+      }
+      // Enforce tutor safeguarding training completion for minor bookings
+      const safeguardingRecord = await prisma.tutorTrainingRecord.findUnique({
+        where: { mentorId_moduleKey: { mentorId: mentor.id, moduleKey: "SAFEGUARDING" } },
+      });
+      const expired =
+        safeguardingRecord?.expiresAt ? safeguardingRecord.expiresAt.getTime() < Date.now() : false;
+      if (!safeguardingRecord || safeguardingRecord.status !== "COMPLETED" || expired) {
+        return NextResponse.json(
+          { error: "This tutor has not completed active safeguarding verification for minor sessions." },
+          { status: 403 }
+        );
+      }
     }
 
     const startAtUtc = new Date(d.startUtc);
     const endAtUtc = new Date(startAtUtc.getTime() + offering.durationMins * 60 * 1000);
     if (startAtUtc.getTime() <= Date.now()) {
       return NextResponse.json({ error: "Please choose a future session slot." }, { status: 400 });
-    }
-
-    // Server-side double-booking conflict check
-    const conflict = await prisma.booking.findFirst({
-      where: {
-        mentorId: mentor.id,
-        status: { in: ["PENDING_PAYMENT", "CONFIRMED"] },
-        startAtUtc: { lt: endAtUtc },
-        endAtUtc: { gt: startAtUtc },
-      },
-    });
-    if (conflict) {
-      return NextResponse.json(
-        { error: "That time slot was just reserved. Please pick another available time." },
-        { status: 409 }
-      );
     }
 
     const currency = d.currency as CurrencyCode;
@@ -93,57 +91,82 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Payment was declined." }, { status: 402 });
     }
 
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        userId: user.id,
-        currency,
-        subtotal: amountMinor,
-        total: amountMinor,
-        status: "PAID",
-        provider: charge.provider,
-        paidAt: new Date(),
-        items: {
-          create: {
-            itemType: "TUITION",
-            title: `${offering.title} — ${mentor.displayName}`,
-            unitPrice: amountMinor,
-            quantity: 1,
-            metaJson: JSON.stringify({ bookingRef, startUtc: startAtUtc.toISOString() }),
+    // Atomic conflict check + order + booking creation inside a single DB transaction
+    const txResult = await prisma.$transaction(async (tx) => {
+      const conflict = await tx.booking.findFirst({
+        where: {
+          mentorId: mentor.id,
+          status: { in: ["PENDING_PAYMENT", "CONFIRMED"] },
+          startAtUtc: { lt: endAtUtc },
+          endAtUtc: { gt: startAtUtc },
+        },
+      });
+      if (conflict) {
+        return { conflict: true as const };
+      }
+
+      const order = await tx.order.create({
+        data: {
+          orderNumber,
+          userId: user.id,
+          currency,
+          subtotal: amountMinor,
+          total: amountMinor,
+          status: "PAID",
+          provider: charge.provider,
+          paidAt: new Date(),
+          items: {
+            create: {
+              itemType: "TUITION",
+              title: `${offering.title} — ${mentor.displayName}`,
+              unitPrice: amountMinor,
+              quantity: 1,
+              metaJson: JSON.stringify({ bookingRef, startUtc: startAtUtc.toISOString() }),
+            },
+          },
+          transactions: {
+            create: {
+              provider: charge.provider,
+              providerRef: charge.providerRef,
+              amountMinor,
+              currency,
+              status: "SUCCEEDED",
+              rawPayloadJson: JSON.stringify(charge.rawPayload),
+            },
           },
         },
-        transactions: {
-          create: {
-            provider: charge.provider,
-            providerRef: charge.providerRef,
-            amountMinor,
-            currency,
-            status: "SUCCEEDED",
-            rawPayloadJson: JSON.stringify(charge.rawPayload),
-          },
+      });
+
+      const booking = await tx.booking.create({
+        data: {
+          bookingRef,
+          studentId: user.id,
+          mentorId: mentor.id,
+          tuitionOfferingId: offering.id,
+          orderId: order.id,
+          sessionType: d.sessionType,
+          subjectLabel: offering.title,
+          startAtUtc,
+          endAtUtc,
+          studentTimezone: d.studentTimezone,
+          durationMins: offering.durationMins,
+          learningObjective: d.learningObjective,
+          status: "CONFIRMED",
+          currency,
+          amountMinor,
         },
-      },
+      });
+
+      return { conflict: false as const, order, booking };
     });
 
-    const booking = await prisma.booking.create({
-      data: {
-        bookingRef,
-        studentId: user.id,
-        mentorId: mentor.id,
-        tuitionOfferingId: offering.id,
-        orderId: order.id,
-        sessionType: d.sessionType,
-        subjectLabel: offering.title,
-        startAtUtc,
-        endAtUtc,
-        studentTimezone: d.studentTimezone,
-        durationMins: offering.durationMins,
-        learningObjective: d.learningObjective,
-        status: "CONFIRMED",
-        currency,
-        amountMinor,
-      },
-    });
+    if (txResult.conflict) {
+      return NextResponse.json(
+        { error: "That time slot was just reserved. Please pick another available time." },
+        { status: 409 }
+      );
+    }
+    const { order, booking } = txResult;
 
     await prisma.notification.createMany({
       data: [

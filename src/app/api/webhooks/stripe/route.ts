@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+import { getQcaRuntimeSecret } from "@/lib/settings-vault";
 
 /**
  * Stripe Webhook Endpoint (Idempotent via WebhookEvent.eventId).
- * Verify STRIPE_WEBHOOK_SECRET HMAC signature in production.
+ * Verifies STRIPE_WEBHOOK_SECRET HMAC signature and 5-minute replay window.
  */
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
   const sig = req.headers.get("stripe-signature");
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  const secret = getQcaRuntimeSecret("STRIPE_WEBHOOK_SECRET");
 
   if (!secret) {
     return NextResponse.json(
@@ -27,6 +28,12 @@ export async function POST(req: NextRequest) {
   const v1 = parts.v1;
   if (!timestamp || !v1) {
     return NextResponse.json({ error: "Malformed stripe-signature header." }, { status: 400 });
+  }
+
+  const tsNum = Number(timestamp);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > 300) {
+    return NextResponse.json({ error: "Webhook timestamp outside 5-minute tolerance." }, { status: 400 });
   }
 
   const expected = crypto
@@ -51,21 +58,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing event id or type." }, { status: 400 });
   }
 
-  // Idempotency guard
-  const existing = await prisma.webhookEvent.findUnique({ where: { eventId: event.id } });
-  if (existing) {
-    return NextResponse.json({ received: true, duplicate: true });
+  // Race-safe idempotency guard via unique eventId
+  try {
+    await prisma.webhookEvent.create({
+      data: {
+        provider: "STRIPE",
+        eventId: event.id,
+        eventType: event.type,
+        payloadJson: rawBody.slice(0, 4000),
+        status: "PROCESSED",
+      },
+    });
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === "P2002") {
+      return NextResponse.json({ received: true, duplicate: true });
+    }
+    throw err;
   }
-
-  await prisma.webhookEvent.create({
-    data: {
-      provider: "STRIPE",
-      eventId: event.id,
-      eventType: event.type,
-      payloadJson: rawBody.slice(0, 4000),
-      status: "PROCESSED",
-    },
-  });
 
   await prisma.auditLog.create({
     data: {

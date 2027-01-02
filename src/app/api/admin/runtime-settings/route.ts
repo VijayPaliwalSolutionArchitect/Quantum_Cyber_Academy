@@ -1,11 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getQcaMaskedSettings, QCA_SECRET_KEYS, updateQcaSettings, type QcaSecretKey } from "@/lib/settings-vault";
+import {
+  deleteQcaSecret,
+  getQcaMaskedSettings,
+  QCA_SECRET_KEYS,
+  updateQcaSettings,
+  type QcaSecretKey,
+} from "@/lib/settings-vault";
+
+function isSameOrigin(req: NextRequest): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true;
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Quantum Cyber Academy — Admin Runtime Settings & Encrypted Secrets API.
- * Strictly guarded by ADMIN role; never returns plaintext keys.
+ * Strictly guarded by ADMIN role and same-origin CSRF check on mutations; never returns plaintext keys.
  */
 export async function GET() {
   const user = await getCurrentUser();
@@ -15,6 +33,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden: ADMIN required." }, { status: 403 });
@@ -49,5 +68,30 @@ export async function PATCH(req: NextRequest) {
       },
     });
   }
+  return NextResponse.json(view);
+}
+
+export async function DELETE(req: NextRequest) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden: ADMIN required." }, { status: 403 });
+
+  const body = await req.json().catch(() => null);
+  const key = (body as { key?: unknown } | null)?.key;
+  if (typeof key !== "string" || !(QCA_SECRET_KEYS as readonly string[]).includes(key)) {
+    return NextResponse.json({ error: "Invalid secret key name." }, { status: 400 });
+  }
+
+  const view = deleteQcaSecret(key as QcaSecretKey);
+  await prisma.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "RUNTIME_SETTINGS_SECRET_REVOKED",
+      entityType: "SETTINGS_VAULT",
+      entityId: "global",
+      details: JSON.stringify({ revokedKey: key }),
+    },
+  });
   return NextResponse.json(view);
 }

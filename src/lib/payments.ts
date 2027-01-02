@@ -1,4 +1,5 @@
 import type { CurrencyCode } from "./constants";
+import { getQcaRuntimeSecret } from "./settings-vault";
 import { generateCode } from "./utils";
 
 export interface ChargeRequest {
@@ -50,11 +51,12 @@ class MockPaymentProvider implements PaymentProvider {
 }
 
 /**
- * Stripe Adapter — Fail-Closed until real Stripe PaymentIntent API is wired.
+ * Stripe PaymentIntent Adapter — uses live Stripe REST API with vault-backed secret key.
  */
 class StripePaymentProvider implements PaymentProvider {
   async charge(req: ChargeRequest): Promise<ChargeResult> {
-    if (!process.env.STRIPE_SECRET_KEY) {
+    const secretKey = getQcaRuntimeSecret("STRIPE_SECRET_KEY");
+    if (!secretKey) {
       return {
         success: false,
         provider: "STRIPE",
@@ -62,13 +64,48 @@ class StripePaymentProvider implements PaymentProvider {
         rawPayload: { error: "STRIPE_SECRET_KEY is not configured." },
       };
     }
-    // Fail closed: do NOT report success=true before live Stripe PaymentIntent capture is implemented.
+
+    const params = new URLSearchParams({
+      amount: String(req.amountMinor),
+      currency: req.currency.toLowerCase(),
+      description: req.description,
+      receipt_email: req.customerEmail,
+      "metadata[orderNumber]": req.orderNumber,
+      "automatic_payment_methods[enabled]": "true",
+    });
+
+    const resp = await fetch("https://api.stripe.com/v1/payment_intents", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params.toString(),
+    });
+    const data = (await resp.json().catch(() => ({}))) as {
+      id?: string;
+      status?: string;
+      client_secret?: string;
+      error?: { message?: string };
+    };
+    if (!resp.ok || !data.id) {
+      return {
+        success: false,
+        provider: "STRIPE",
+        providerRef: "",
+        rawPayload: { error: data.error?.message ?? `Stripe HTTP ${resp.status}` },
+      };
+    }
+
+    // Do NOT treat an uncaptured PaymentIntent as already succeeded; webhook confirms capture.
     return {
-      success: false,
+      success: data.status === "succeeded",
       provider: "STRIPE",
-      providerRef: "",
+      providerRef: data.id,
       rawPayload: {
-        error: "Stripe live capture adapter is not yet implemented.",
+        id: data.id,
+        status: data.status ?? "requires_payment_method",
+        clientSecret: data.client_secret ?? null,
         orderNumber: req.orderNumber,
       },
     };

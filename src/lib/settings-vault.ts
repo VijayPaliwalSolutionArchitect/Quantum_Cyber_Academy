@@ -145,3 +145,10 @@ export function updateQcaSettings(fixed?: Record<string, string | boolean | numb
   persistVault(vault);
   return getQcaMaskedSettings();
 }
+
+export function deleteQcaSecret(key: QcaSecretKey) {
+  const vault = getVault();
+  delete vault.secrets[key];
+  persistVault(vault);
+  return getQcaMaskedSettings();
+}
