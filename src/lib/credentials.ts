@@ -5,8 +5,20 @@ import { SITE } from "./constants";
  * W3C Verifiable Credential / Open Badges 3.0 Signed Credential Builder (CRD-01).
  * Uses HMAC-SHA256 integrity proof with CREDENTIAL_SIGNING_SECRET (swap to Ed25519 DID key in prod).
  */
-function getSigningKey() {
-  return process.env.CREDENTIAL_SIGNING_SECRET || process.env.JWT_SECRET || "qca_vc_dev_key_change_in_prod";
+const globalForVcKey = globalThis as unknown as { __qcaEphemeralVcKey?: string };
+
+function getSigningKey(): string {
+  const configured = process.env.CREDENTIAL_SIGNING_SECRET || process.env.JWT_SECRET;
+  if (configured && configured.length >= 32) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("CRITICAL: CREDENTIAL_SIGNING_SECRET (>= 32 chars) must be set in production.");
+  }
+  if (!globalForVcKey.__qcaEphemeralVcKey) {
+    globalForVcKey.__qcaEphemeralVcKey = crypto.randomBytes(32).toString("hex");
+  }
+  return globalForVcKey.__qcaEphemeralVcKey;
 }
 
 export function buildSignedCredential(params: {

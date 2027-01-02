@@ -59,8 +59,9 @@ export function formatDateInTz(
   }
 }
 
+import crypto from "crypto";
+
 export function generateCode(prefix: string): string {
-  const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
-  const ts = Date.now().toString(36).slice(-4).toUpperCase();
-  return `${prefix}-${ts}${rand}`;
+  const rand = crypto.randomBytes(6).toString("hex").toUpperCase();
+  return `${prefix}-${rand}`;
 }
